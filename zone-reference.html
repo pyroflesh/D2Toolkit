@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zone Reference — D2R Toolkit</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .acts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 18px;
+  }
+
+  .act-block {
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    background: var(--bg-panel);
+    box-shadow: 2px 2px 10px var(--shadow);
+    transition: background 0.3s;
+  }
+
+  .act-header {
+    padding: 9px 13px 8px;
+    display: flex; align-items: baseline; gap: 8px;
+    border-bottom: 1px solid rgba(0,0,0,0.25);
+  }
+
+  .act-title {
+    font-family: 'Cinzel', serif; font-size: 0.85rem; font-weight: 900;
+    letter-spacing: 0.1em; text-transform: uppercase; color: #fff;
+  }
+
+  .act-location {
+    font-style: italic; font-size: 0.78rem;
+    color: rgba(255,255,255,0.6); margin-left: auto;
+  }
+
+  .zone-list { padding: 3px 0; }
+
+  .zone-row {
+    display: grid;
+    grid-template-columns: 14px 1fr auto;
+    align-items: start;
+    gap: 0 7px;
+    padding: 4px 11px 4px 10px;
+    border-bottom: 1px solid var(--border-soft);
+    transition: background 0.12s;
+    cursor: default;
+  }
+
+  .zone-row:last-child { border-bottom: none; }
+  .zone-row:hover { background: var(--bg-row-hover); }
+
+  .zone-connector {
+    color: var(--gold-dim); font-size: 0.72rem;
+    padding-top: 3px; user-select: none; text-align: center;
+  }
+
+  .zone-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+  .zone-name {
+    color: var(--text); font-size: 0.88rem; font-weight: 500;
+    line-height: 1.3; display: flex; align-items: center; gap: 5px; flex-wrap: wrap;
+  }
+  .zone-name.is-sub  { color: var(--text-sub); font-size: 0.84rem; }
+  .zone-name.is-town {
+    color: var(--town-color); font-weight: 700;
+    font-family: 'Cinzel', serif; font-size: 0.78rem; letter-spacing: 0.05em;
+  }
+
+  .zone-tags { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 2px; }
+
+  .alvl-group { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; padding-top: 2px; }
+
+  .alvl-badge {
+    font-family: 'Cinzel', serif; font-size: 0.62rem;
+    display: flex; align-items: center; gap: 4px; white-space: nowrap;
+  }
+  .alvl-badge .dlabel { font-size: 0.56rem; opacity: 0.55; text-transform: uppercase; letter-spacing: 0.06em; }
+  .alvl-badge.norm { color: var(--alvl-norm); }
+  .alvl-badge.nm   { color: var(--alvl-nm); }
+  .alvl-badge.hell { color: var(--alvl-hell); }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="nav-brand" href="index.html">D2R <span>Toolkit</span></a>
+  <div class="nav-links">
+    <a class="nav-link" href="xp-chart.html">XP Chart</a>
+    <a class="nav-link" href="zone-reference.html">Zone Reference</a>
+    <a class="nav-link" href="runewords.html">Runewords</a>
+    <a class="nav-link" href="cube-recipes.html">Cube Recipes</a>
+    <a class="nav-link" href="stat-planner.html">Stat Planner</a>
+  </div>
+  <div class="nav-actions">
+    <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">☀ Light Mode</button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-header">
+    <div class="page-title">Zone Reference</div>
+    <div class="page-subtitle">Connections · Waypoints · Area Levels · Points of Interest</div>
+  </div>
+
+  <div class="legend mb-20">
+    <div class="legend-item"><span class="wp-dot"></span> Waypoint</div>
+    <div class="legend-item"><span class="tag tag-boss">Boss</span> Act/Major Boss</div>
+    <div class="legend-item"><span class="tag tag-super">Super</span> Super Unique</div>
+    <div class="legend-item"><span class="tag tag-quest">Quest</span> Quest Zone</div>
+    <div class="legend-item"><span class="tag tag-farm">Farm</span> Notable Farm</div>
+    <div class="legend-item"><span class="tag tag-note">Note</span> Mechanic Note</div>
+    <div class="legend-item">
+      <span class="alvl-pip norm">N</span>
+      <span class="alvl-pip nm">NM</span>
+      <span class="alvl-pip hell">H</span>
+      &nbsp;Area Levels
+    </div>
+  </div>
+
+  <div class="acts-grid" id="acts"></div>
+
+  <div class="footnotes">
+    ✦ Sub-zones (└) branch off the main path and are optional &nbsp;·&nbsp;
+    Arreat Summit alvl 87 is the highest in the game &nbsp;·&nbsp;
+    Four Act 5 side-dungeons raised to alvl 85 in Patch 2.4 &nbsp;·&nbsp;
+    Area levels shown for Normal / Nightmare / Hell
+  </div>
+</div>
+
+<script src="site.js"></script>
+<script>
+const ACTS = [
+{num:1,name:"Act I",location:"Rogue Encampment",color:"#3d6828",zones:[
+  ["Rogue Encampment",false,true,null,null,null,true,[]],
+  ["Blood Moor",false,false,2,36,67,false,[{t:"quest",l:"Den of Evil nearby"}]],
+  ["Den of Evil",true,false,2,37,79,false,[{t:"quest",l:"Q1 – Clear the den"},{t:"note",l:"All monsters must die"}]],
+  ["Cold Plains",false,true,3,37,68,false,[]],
+  ["Burial Grounds",true,false,3,36,68,false,[{t:"super",l:"Blood Raven"},{t:"quest",l:"Q2 – Blood Raven"}]],
+  ["Crypt",true,false,3,37,68,false,[{t:"note",l:"Off Burial Grounds"}]],
+  ["Mausoleum",true,false,3,37,68,false,[{t:"note",l:"Off Burial Grounds"},{t:"farm",l:"Dense undead"}]],
+  ["Stony Field",false,true,4,38,70,false,[{t:"super",l:"Rakanishu"},{t:"quest",l:"Q3 – Tristram portal"}]],
+  ["Tristram",true,false,6,39,76,false,[{t:"quest",l:"Q3 – Rescue Deckard Cain"},{t:"super",l:"Griswold"}]],
+  ["Underground Passage 1–2",true,false,4,38,72,false,[{t:"note",l:"Leads to Dark Wood"}]],
+  ["Dark Wood",false,true,5,38,70,false,[{t:"quest",l:"Q3 – Tree of Inifuss"}]],
+  ["The Hole 1–2",true,false,5,38,75,false,[]],
+  ["Black Marsh",false,true,6,39,72,false,[]],
+  ["Forgotten Tower 1–5",true,false,7,38,75,false,[{t:"super",l:"The Countess – Lvl 5"},{t:"quest",l:"Q4 – Rune drop"},{t:"farm",l:"Countess rune runs"}]],
+  ["Tamoe Highland",false,false,7,39,73,false,[]],
+  ["The Cave 1–2",true,false,2,37,67,false,[]],
+  ["The Pit 1–2",true,false,7,39,85,false,[{t:"farm",l:"Top alvl 85 farm"},{t:"note",l:"High monster density"}]],
+  ["Monastery Gate",false,false,8,40,75,false,[]],
+  ["Outer Cloister",false,true,9,40,76,false,[]],
+  ["Barracks",false,false,9,40,76,false,[{t:"quest",l:"Q5 – Horadric Malus"}]],
+  ["Jail 1–3",false,true,10,41,77,false,[{t:"note",l:"WP on Lvl 1"}]],
+  ["Inner Cloister",false,true,10,41,77,false,[]],
+  ["Cathedral",false,false,11,42,77,false,[]],
+  ["Catacombs 1–4",false,true,12,43,79,false,[{t:"boss",l:"Andariel – Lvl 4"},{t:"quest",l:"Q6 – Kill Andariel"},{t:"note",l:"WP on Lvl 2"}]],
+]},
+{num:2,name:"Act II",location:"Lut Gholein",color:"#9a6820",zones:[
+  ["Lut Gholein",false,true,null,null,null,true,[]],
+  ["Sewers 1–3",true,true,13,43,74,false,[{t:"super",l:"Radament – Lvl 3"},{t:"quest",l:"Q1 – Kill Radament"},{t:"note",l:"WP on Lvl 2"}]],
+  ["Rocky Waste",false,false,14,43,79,false,[]],
+  ["Stony Tomb 1–2",true,false,14,43,79,false,[]],
+  ["Dry Hills",false,true,15,44,79,false,[]],
+  ["Halls of the Dead 1–3",true,true,15,44,79,false,[{t:"quest",l:"Q2 – Horadric Cube Lvl 3"},{t:"note",l:"WP on Lvl 2"}]],
+  ["Far Oasis",false,true,16,45,80,false,[]],
+  ["Maggot Lair 1–3",true,false,16,45,80,false,[{t:"quest",l:"Q3 – Staff piece Lvl 3"},{t:"note",l:"Narrow corridors"}]],
+  ["Lost City",false,true,17,46,80,false,[]],
+  ["Ancient Tunnels",true,false,17,46,85,false,[{t:"farm",l:"Top alvl 85 farm"},{t:"farm",l:"No cold-immune mobs"},{t:"note",l:"Off Lost City"}]],
+  ["Valley of Snakes",false,false,18,46,80,false,[{t:"super",l:"Fangskin"},{t:"quest",l:"Q3 – Claw Viper Temple nearby"}]],
+  ["Claw Viper Temple 1–2",true,false,18,46,80,false,[{t:"quest",l:"Q3 – Amulet on Lvl 2"}]],
+  ["Harem 1–2 / Palace",true,false,13,47,78,false,[{t:"note",l:"Enter via Lut Gholein"}]],
+  ["Arcane Sanctuary",false,true,18,48,80,false,[{t:"super",l:"The Summoner"},{t:"quest",l:"Q5 – Kill The Summoner"}]],
+  ["Canyon of the Magi",false,true,16,48,80,false,[{t:"quest",l:"Q6 – Find the true tomb"}]],
+  ["Tal Rasha's Tombs ×7",true,false,17,49,80,false,[{t:"quest",l:"One tomb is true (random)"},{t:"note",l:"Different layout each game"}]],
+  ["Tal Rasha's Chamber",true,false,17,49,80,false,[{t:"boss",l:"Duriel"},{t:"quest",l:"Q6 – Kill Duriel"}]],
+]},
+{num:3,name:"Act III",location:"Kurast Docks",color:"#1a6070",zones:[
+  ["Kurast Docks",false,true,null,null,null,true,[]],
+  ["Spider Forest",false,true,20,49,79,false,[{t:"quest",l:"Q1 – Jade Figurine area"}]],
+  ["Spider Cavern",true,false,20,49,79,false,[{t:"quest",l:"Q1 – Jade Figurine inside"}]],
+  ["Arachnid Lair",true,false,20,49,79,false,[]],
+  ["Great Marsh",false,true,20,50,79,false,[{t:"note",l:"Dead end — no quest value"}]],
+  ["Flayer Jungle",false,true,21,50,79,false,[{t:"quest",l:"Q2 – Flayer Dungeon nearby"}]],
+  ["Flayer Dungeon 1–3",true,false,21,50,79,false,[{t:"super",l:"Witch Doctor Endugu – Lvl 3"},{t:"quest",l:"Q2 – Gidbinn on Lvl 3"}]],
+  ["Swampy Pit 1–3",true,false,21,50,79,false,[]],
+  ["Lower Kurast",false,true,22,52,79,false,[{t:"farm",l:"Superchest runs"},{t:"note",l:"Chests near fire pits"}]],
+  ["Kurast Bazaar",false,true,23,52,80,false,[]],
+  ["Ruined Temple",true,false,23,52,80,false,[{t:"quest",l:"Q3 – Lam Esen's Tome"}]],
+  ["Disused Fane",true,false,23,52,80,false,[]],
+  ["Upper Kurast",false,true,23,52,80,false,[]],
+  ["Forgotten Reliquary",true,false,23,52,80,false,[]],
+  ["Forgotten Temple",true,false,23,52,80,false,[]],
+  ["Kurast Causeway",false,false,23,53,80,false,[]],
+  ["Travincal",false,true,24,54,79,false,[{t:"super",l:"High Council (3)"},{t:"quest",l:"Q4 – Destroy High Council"},{t:"farm",l:"Council rune farm"}]],
+  ["Durance of Hate 1–3",false,true,25,55,83,false,[{t:"boss",l:"Mephisto – Lvl 3"},{t:"quest",l:"Q6 – Kill Mephisto"},{t:"note",l:"WP on Lvl 2"}]],
+]},
+{num:4,name:"Act IV",location:"Pandemonium Fortress",color:"#7a1a1a",zones:[
+  ["Pandemonium Fortress",false,true,null,null,null,true,[]],
+  ["Outer Steppes",false,false,26,56,81,false,[]],
+  ["Plains of Despair",false,false,26,56,81,false,[{t:"super",l:"Izual"},{t:"quest",l:"Q2 – Kill Izual"}]],
+  ["City of the Damned",false,true,27,57,82,false,[]],
+  ["River of Flame",false,true,27,57,83,false,[{t:"super",l:"Hephasto the Armorer"},{t:"quest",l:"Q3 – Hellforge"}]],
+  ["Chaos Sanctuary",false,false,28,58,85,false,[{t:"boss",l:"Diablo"},{t:"quest",l:"Q3 – Kill Diablo"},{t:"farm",l:"Top XP – high density"},{t:"super",l:"5 Seal Bosses"}]],
+]},
+{num:5,name:"Act V",location:"Harrogath",color:"#3a3070",zones:[
+  ["Harrogath",false,true,null,null,null,true,[]],
+  ["Bloody Foothills",false,false,24,58,80,false,[{t:"super",l:"Shenk the Overseer"},{t:"quest",l:"Q1 – Kill Shenk"}]],
+  ["Frigid Highlands",false,true,25,59,81,false,[{t:"super",l:"Eldritch the Rectifier"},{t:"super",l:"Eyeback the Unleashed"},{t:"quest",l:"Q2 – Rescue Barbarians"}]],
+  ["Abaddon",true,false,39,60,85,false,[{t:"farm",l:"alvl 85 – patch 2.4"}]],
+  ["Arreat Plateau",false,true,26,60,81,false,[{t:"super",l:"Thresh Socket"},{t:"note",l:"Pindleskin via NPC portal"}]],
+  ["Pit of Acheron",true,false,39,61,85,false,[{t:"farm",l:"alvl 85 – patch 2.4"}]],
+  ["Crystalline Passage",false,true,29,61,82,false,[]],
+  ["Frozen River",true,false,29,61,83,false,[{t:"super",l:"Frozenstein"},{t:"quest",l:"Q3 – Rescue Anya"}]],
+  ["Glacial Trail",false,true,29,61,83,false,[]],
+  ["Drifter Cavern",true,false,29,61,85,false,[{t:"farm",l:"alvl 85 – patch 2.4"}]],
+  ["Frozen Tundra",false,true,27,60,81,false,[]],
+  ["Infernal Pit",true,false,39,62,85,false,[{t:"farm",l:"alvl 85 – patch 2.4"}]],
+  ["Ancients' Way",false,true,29,62,82,false,[]],
+  ["Icy Cellar",true,false,29,62,85,false,[{t:"farm",l:"alvl 85 – patch 2.4"}]],
+  ["Arreat Summit",false,false,37,68,87,false,[{t:"quest",l:"Q5 – Rite of Passage"},{t:"super",l:"The Ancients"},{t:"note",l:"Highest alvl in game (87)"}]],
+  ["Nihlathak's Temple",true,false,32,63,83,false,[{t:"note",l:"Portal from Anya in town"}]],
+  ["Halls of Anguish",true,false,33,63,83,false,[]],
+  ["Halls of Pain",true,true,34,64,84,false,[]],
+  ["Halls of Vaught",true,false,36,64,84,false,[{t:"boss",l:"Nihlathak"},{t:"quest",l:"Q4 – Kill Nihlathak"}]],
+  ["Worldstone Keep 1–3",false,true,40,65,85,false,[{t:"farm",l:"Top XP farm"},{t:"note",l:"WP on Lvl 2"}]],
+  ["Throne of Destruction",false,false,43,66,85,false,[{t:"super",l:"5 Minion Waves"},{t:"farm",l:"Baal runs start here"},{t:"quest",l:"Q6 – Defend the Throne"}]],
+  ["Worldstone Chamber",false,false,43,66,85,false,[{t:"boss",l:"Baal"},{t:"quest",l:"Q6 – Kill Baal"}]],
+]}
+];
+
+function tagClass(t){return{boss:'tag-boss',quest:'tag-quest',super:'tag-super',farm:'tag-farm',note:'tag-note'}[t]||'tag-note';}
+
+function buildAct(act){
+  const block=document.createElement('div');block.className='act-block';
+  const hdr=document.createElement('div');hdr.className='act-header';hdr.style.background=act.color;
+  hdr.innerHTML=`<span class="act-title">${act.name}</span><span class="act-location">${act.location}</span>`;
+  block.appendChild(hdr);
+  const list=document.createElement('div');list.className='zone-list';
+  act.zones.forEach(([name,isSub,hasWP,aN,aNM,aH,isTown,tags])=>{
+    const row=document.createElement('div');row.className='zone-row';
+    const conn=document.createElement('div');conn.className='zone-connector';
+    conn.textContent=isTown?'◆':isSub?'└':'▸';row.appendChild(conn);
+    const main=document.createElement('div');main.className='zone-main';
+    const nameDiv=document.createElement('div');
+    nameDiv.className='zone-name'+(isSub?' is-sub':'')+(isTown?' is-town':'');
+    if(hasWP&&!isTown){const dot=document.createElement('span');dot.className='wp-dot';dot.title='Waypoint';nameDiv.appendChild(dot);}
+    nameDiv.appendChild(document.createTextNode(name));main.appendChild(nameDiv);
+    if(tags.length){const tRow=document.createElement('div');tRow.className='zone-tags';
+      tags.forEach(tg=>{const s=document.createElement('span');s.className=`tag ${tagClass(tg.t)}`;s.textContent=tg.l;tRow.appendChild(s);});
+      main.appendChild(tRow);}
+    row.appendChild(main);
+    if(aN!==null){const ag=document.createElement('div');ag.className='alvl-group';
+      [['norm','N',aN],['nm','NM',aNM],['hell','H',aH]].forEach(([cls,lbl,val])=>{
+        const b=document.createElement('div');b.className=`alvl-badge ${cls}`;
+        b.innerHTML=`<span class="dlabel">${lbl}</span>${val}`;ag.appendChild(b);});
+      row.appendChild(ag);}
+    list.appendChild(row);
+  });
+  block.appendChild(list);return block;
+}
+
+document.getElementById('acts').append(...ACTS.map(buildAct));
+</script>
+</body>
+</html>

@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XP Chart — D2R Toolkit</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .diff-selector {
+    display: flex; justify-content: center; gap: 0;
+    margin-bottom: 16px; border: 1px solid var(--border);
+    border-radius: 3px; overflow: hidden;
+    width: fit-content; margin-left: auto; margin-right: auto;
+  }
+  .diff-btn {
+    font-family: 'Cinzel', serif; font-size: 0.72rem; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 8px 22px; cursor: pointer; border: none;
+    background: var(--bg-panel2); color: var(--text-dim);
+    border-right: 1px solid var(--border); transition: all 0.18s;
+  }
+  .diff-btn:last-child { border-right: none; }
+  .diff-btn:hover { color: var(--text); }
+  .diff-btn.active-norm { background: #1e2e12; color: #7abf5a; }
+  .diff-btn.active-nm   { background: #121e2e; color: #5aaad0; }
+  .diff-btn.active-hell { background: #2e1212; color: #d04040; }
+
+  .controls {
+    display: flex; gap: 10px; flex-wrap: wrap;
+    justify-content: center; margin-bottom: 16px;
+  }
+
+  .control-group {
+    background: var(--bg-panel2); border: 1px solid var(--border);
+    border-radius: 3px; padding: 10px 14px;
+    display: flex; flex-direction: column; gap: 6px; min-width: 200px;
+  }
+
+  .control-group label {
+    font-family: 'Cinzel', serif; font-size: 0.65rem;
+    letter-spacing: 0.1em; color: var(--gold); text-transform: uppercase;
+  }
+
+  .slider-row { display: flex; align-items: center; gap: 10px; }
+  .slider-row input[type=range] { flex: 1; }
+  .slider-val {
+    font-family: 'Cinzel', serif; font-size: 0.85rem; font-weight: 700;
+    color: var(--gold-bright); min-width: 28px; text-align: right;
+  }
+
+  .chart-panel {
+    background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 3px; padding: 22px 16px 16px;
+    position: relative;
+    box-shadow: 2px 2px 12px var(--shadow);
+    margin-bottom: 16px; overflow: hidden;
+  }
+  .chart-panel::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  canvas { width: 100%; display: block; cursor: crosshair; }
+
+  .legend-swatch { width: 14px; height: 4px; border-radius: 2px; flex-shrink: 0; }
+
+  .tooltip {
+    position: fixed; background: rgba(13,10,7,0.96);
+    border: 1px solid var(--gold); border-radius: 3px;
+    padding: 10px 14px; font-size: 0.85rem; line-height: 1.6;
+    pointer-events: none; display: none; z-index: 200;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.8); max-width: 230px;
+    font-family: 'EB Garamond', serif;
+  }
+  .tooltip-name { font-family: 'Cinzel', serif; font-size: 0.8rem; color: var(--gold-bright); font-weight: 700; margin-bottom: 4px; }
+  .tooltip-row { color: var(--text-dim); }
+  .tooltip-row span { color: var(--text); }
+
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 580px) { .info-grid { grid-template-columns: 1fr; } }
+
+  .info-panel { background: var(--bg-panel2); border: 1px solid var(--border); border-radius: 3px; padding: 12px 14px; }
+  .info-panel h3 { font-family: 'Cinzel', serif; font-size: 0.68rem; letter-spacing: 0.1em; color: var(--gold); text-transform: uppercase; margin-bottom: 8px; }
+
+  .penalty-row {
+    display: flex; justify-content: space-between; font-size: 0.85rem;
+    padding: 2px 0; border-bottom: 1px solid var(--border-soft); color: var(--text-dim);
+  }
+  .penalty-row:last-child { border-bottom: none; }
+  .penalty-row span { font-family: 'Cinzel', serif; font-size: 0.78rem; }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="nav-brand" href="index.html">D2R <span>Toolkit</span></a>
+  <div class="nav-links">
+    <a class="nav-link" href="xp-chart.html">XP Chart</a>
+    <a class="nav-link" href="zone-reference.html">Zone Reference</a>
+    <a class="nav-link" href="runewords.html">Runewords</a>
+    <a class="nav-link" href="cube-recipes.html">Cube Recipes</a>
+    <a class="nav-link" href="stat-planner.html">Stat Planner</a>
+  </div>
+  <div class="nav-actions">
+    <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">☀ Light Mode</button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-header">
+    <div class="page-title">XP Efficiency Chart</div>
+    <div class="page-subtitle">All difficulties · 100% = your best available zone at current level</div>
+  </div>
+
+  <div class="diff-selector">
+    <button class="diff-btn" data-diff="norm" id="btn-norm">Normal</button>
+    <button class="diff-btn" data-diff="nm"   id="btn-nm">Nightmare</button>
+    <button class="diff-btn active-hell" data-diff="hell" id="btn-hell">Hell</button>
+  </div>
+
+  <div class="controls">
+    <div class="control-group">
+      <label>Character Level</label>
+      <div class="slider-row">
+        <input type="range" id="clvl" min="1" max="99" value="85" step="1">
+        <div class="slider-val" id="clvl-val">85</div>
+      </div>
+    </div>
+    <div class="control-group">
+      <label>Sort By</label>
+      <div class="slider-row" style="gap:6px">
+        <button class="btn active" data-sort="zone">Zone Order</button>
+        <button class="btn" data-sort="xp">Effective XP</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-panel">
+    <canvas id="chart"></canvas>
+    <div class="legend" id="legend" style="margin-top:12px"></div>
+  </div>
+
+  <div class="info-grid">
+    <div class="info-panel">
+      <h3>Active Penalties at Level <span id="active-level">85</span></h3>
+      <div id="penalty-list"></div>
+    </div>
+    <div class="info-panel">
+      <h3>Zone Reference (alvl by diff)</h3>
+      <div id="zone-ref"></div>
+    </div>
+  </div>
+
+  <div class="footnotes">
+    Bar = effective XP after all penalties · Dashed outline = base XP potential · Gap = total penalty
+    <br>High-level character penalty applies in Hell only (activates at level 75)
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip">
+  <div class="tooltip-name" id="tt-name"></div>
+  <div class="tooltip-row">Area Level: <span id="tt-alvl"></span></div>
+  <div class="tooltip-row">Level diff: <span id="tt-diff"></span></div>
+  <div class="tooltip-row">Level-diff penalty: <span id="tt-lvlpen"></span></div>
+  <div class="tooltip-row">High-lvl penalty: <span id="tt-hlpen"></span></div>
+  <div class="tooltip-row" style="margin-top:4px;color:var(--gold-bright)">Effective XP: <span id="tt-eff" style="color:var(--gold-bright);font-weight:bold"></span></div>
+</div>
+
+<script src="site.js"></script>
+<script>
+const ZONES=[["Blood Moor",1,2,36,67],["Den of Evil",1,2,37,79],["Cold Plains",1,3,37,68],["Burial Grounds",1,3,36,68],["Crypt",1,3,37,68],["Mausoleum",1,3,37,68],["Cave Lvl 1-2",1,2,37,67],["Stony Field",1,4,38,70],["Underground Passage",1,4,38,72],["Dark Wood",1,5,38,70],["Black Marsh",1,6,39,72],["The Hole Lvl 1-2",1,5,38,75],["Tamoe Highland",1,7,39,73],["The Pit Lvl 1-2",1,7,39,85,true],["Monastery Gate",1,8,40,75],["Outer Cloister",1,9,40,76],["Barracks",1,9,40,76],["Jail Lvl 1-3",1,10,41,77],["Inner Cloister",1,10,41,77],["Cathedral",1,11,42,77],["Catacombs Lvl 1-2",1,11,42,77],["Catacombs Lvl 3-4",1,12,43,79],["Tristram",1,6,39,76],["Secret Cow Level",1,28,64,81],["Lut Gholein (Sewers)",2,13,43,74],["Rocky Waste",2,14,43,79],["Dry Hills",2,15,44,79],["Far Oasis",2,16,45,80],["Lost City",2,17,46,80],["Valley of Snakes",2,18,46,80],["Harem / Palace",2,13,47,78],["Arcane Sanctuary",2,18,48,80],["Canyon of the Magi",2,16,48,80],["Tal Rasha's Tombs",2,17,49,80],["Ancient Tunnels",2,17,46,85,true],["Kurast Docks",3,19,49,79],["Spider Forest",3,20,49,79],["Great Marsh",3,20,50,79],["Flayer Jungle",3,21,50,79],["Flayer Dungeon",3,21,50,79],["Lower Kurast",3,22,52,79],["Bazaar / Upper K.",3,23,52,80],["Kurast Sewers",3,23,52,80],["Travincal",3,24,54,79],["Durance of Hate",3,25,55,83],["Outer Steppes",4,26,56,81],["Plains of Despair",4,26,56,81],["City of the Damned",4,27,57,82],["River of Flame",4,27,57,83],["Chaos Sanctuary",4,28,58,85,true],["Bloody Foothills",5,24,58,80],["Frigid Highlands",5,25,59,81],["Abaddon",5,39,60,85,true],["Arreat Plateau",5,26,60,81],["Pit of Acheron",5,39,61,85,true],["Crystalline Passage",5,29,61,82],["Frozen River",5,29,61,83],["Glacial Trail",5,29,61,83],["Drifter Cavern",5,29,61,85,true],["Frozen Tundra",5,27,60,81],["Infernal Pit",5,39,62,85,true],["Nihlathak's Temple",5,32,63,83],["Halls of Anguish",5,33,63,83],["Halls of Pain",5,34,64,84],["Halls of Vaught",5,36,64,84],["Ancients' Way",5,29,62,82],["Icy Cellar",5,29,62,85,true],["Arreat Summit",5,37,68,87,true],["Worldstone Keep",5,40,65,85,true],["Throne of Destr.",5,43,66,85,true],["Worldstone Chamber",5,43,66,85,true]];
+const DIFF_IDX={norm:2,nm:3,hell:4};
+const ACT_BRIGHT={1:'#c9a84c',2:'#7ab85a',3:'#5aaad0',4:'#d04040',5:'#a060d0'};
+let clvl=85,diff='hell',sortMode='zone';
+
+function getLevelDiffPenalty(d){if(d<=5)return 1.0;if(d===6)return 0.80;if(d===7)return 0.58;if(d===8)return 0.38;if(d===9)return 0.19;return 0.05;}
+function getHLPenalty(c){if(c<=74)return 1.00;if(c<=79)return 0.50;if(c<=84)return 0.33;if(c<=89)return 0.25;if(c<=94)return 0.20;const e=[0.167,0.143,0.125,0.111,0.100];return e[Math.min(c-95,4)]||0.10;}
+function getBaseXP(m){const t={1:0.002,5:0.005,10:0.010,15:0.018,20:0.030,25:0.047,30:0.072,35:0.105,36:0.113,37:0.121,38:0.130,39:0.139,40:0.148,41:0.158,42:0.168,43:0.178,44:0.189,45:0.200,46:0.211,47:0.223,48:0.236,49:0.249,50:0.262,51:0.276,52:0.290,53:0.305,54:0.320,55:0.336,56:0.353,57:0.370,58:0.387,59:0.405,60:0.424,61:0.443,62:0.463,63:0.483,64:0.504,65:0.526,66:0.549,67:0.572,68:0.596,69:0.621,70:0.647,71:0.674,72:0.701,73:0.729,74:0.758,75:0.788,76:0.819,77:0.851,78:0.884,79:0.918,80:0.953,81:0.968,82:0.980,83:0.990,84:0.995,85:1.000,86:1.060,87:1.120,88:1.190,89:1.260,90:1.340};if(t[m]!==undefined)return t[m];const keys=Object.keys(t).map(Number).sort((a,b)=>a-b);for(let i=0;i<keys.length-1;i++){if(m>=keys[i]&&m<=keys[i+1]){const r=(m-keys[i])/(keys[i+1]-keys[i]);return t[keys[i]]+r*(t[keys[i+1]]-t[keys[i]]);}}return 1.0;}
+function calcData(){return ZONES.map(z=>{const alvl=z[DIFF_IDX[diff]];if(!alvl)return null;const d=Math.abs(clvl-alvl),ldp=getLevelDiffPenalty(d),hlp=diff==='hell'?getHLPenalty(clvl):1.0,baseXP=getBaseXP(alvl),effXP=baseXP*ldp*hlp;return{name:z[0],act:z[1],alvl,diff_lvl:d,ldp,hlp,baseXP,effXP,highlight:!!z[5]};}).filter(Boolean);}
+function getEffColor(e){if(e>=0.70)return'#6abf6a';if(e>=0.40)return'#c9a84c';if(e>=0.15)return'#c0602a';return'#8b2020';}
+
+const canvas=document.getElementById('chart'),ctx=canvas.getContext('2d');
+let rects=[];
+
+function draw(){
+  const data=calcData();
+  const bestE=Math.max(...data.map(z=>z.effXP)),bestB=Math.max(...data.map(z=>z.baseXP));
+  data.forEach(z=>{z.effPct=z.effXP/bestE;z.basePct=z.baseXP/bestB;});
+  let sorted=[...data];
+  if(sortMode==='xp')sorted.sort((a,b)=>b.effPct-a.effPct);
+  const dpr=window.devicePixelRatio||1,W=canvas.parentElement.clientWidth-32,barH=21,barGap=4,H=sorted.length*(barH+barGap)+60;
+  canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';
+  ctx.scale(dpr,dpr);ctx.clearRect(0,0,W,H);
+  const padL=148,padR=55,padT=28,chartW=W-padL-padR,maxVal=1.02;
+  [0.25,0.50,0.75,1.0].forEach(v=>{
+    const x=padL+(v/maxVal)*chartW;
+    ctx.strokeStyle=v===1.0?'rgba(201,168,76,0.3)':'rgba(61,46,18,0.4)';ctx.lineWidth=v===1.0?1.5:1;
+    ctx.setLineDash(v===1.0?[]:[3,4]);ctx.beginPath();ctx.moveTo(x,padT-8);ctx.lineTo(x,H-18);ctx.stroke();ctx.setLineDash([]);
+    ctx.fillStyle='rgba(122,96,64,0.7)';ctx.font='10px Cinzel, serif';ctx.textAlign='center';ctx.fillText((v*100)+'%',x,padT-2);
+  });
+  rects=[];
+  sorted.forEach((z,i)=>{
+    const y=padT+i*(barH+barGap),baseW=(z.basePct/maxVal)*chartW,effW=Math.max((z.effPct/maxVal)*chartW,2),effCol=getEffColor(z.effPct);
+    ctx.strokeStyle='rgba(201,168,76,0.22)';ctx.lineWidth=1;ctx.setLineDash([3,3]);ctx.strokeRect(padL+0.5,y+2.5,Math.max(baseW-1,2),barH-5);ctx.setLineDash([]);
+    const grad=ctx.createLinearGradient(padL,0,padL+effW,0);grad.addColorStop(0,effCol);grad.addColorStop(1,effCol+'88');
+    ctx.fillStyle=grad;ctx.fillRect(padL,y+3,effW,barH-6);
+    if(z.highlight){ctx.strokeStyle='rgba(201,168,76,0.55)';ctx.lineWidth=1.5;ctx.setLineDash([]);ctx.strokeRect(padL,y+3,effW,barH-6);}
+    ctx.fillStyle=z.highlight?'#f0c050':'#a08060';ctx.font=z.highlight?'bold 10.5px EB Garamond, serif':'10.5px EB Garamond, serif';ctx.textAlign='right';ctx.fillText(z.name,padL-5,y+barH/2+4);
+    ctx.fillStyle=ACT_BRIGHT[z.act];ctx.beginPath();ctx.arc(padL-141,y+barH/2,3,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(122,96,64,0.6)';ctx.font='9px Cinzel, serif';ctx.textAlign='right';ctx.fillText(z.alvl,padL-148,y+barH/2+3.5);
+    const pct=Math.round(z.effPct*100);ctx.fillStyle=pct>=60?'#6abf6a':pct>=30?'#c9a84c':'#8b3030';ctx.font='bold 9.5px Cinzel, serif';ctx.textAlign='left';ctx.fillText(pct+'%',padL+effW+4,y+barH/2+4);
+    rects.push({zone:z,x:padL,y:y+3,w:chartW,h:barH-6});
+  });
+  ctx.strokeStyle='rgba(61,46,18,0.6)';ctx.lineWidth=1;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo(padL,H-18);ctx.lineTo(padL+chartW,H-18);ctx.stroke();
+  updatePanels(data);buildLegend();
+}
+
+function updatePanels(data){
+  const hlp=diff==='hell'?getHLPenalty(clvl):1.0;
+  document.getElementById('active-level').textContent=clvl;
+  let rows='';
+  if(diff!=='hell'||clvl<75){rows+=`<div class="penalty-row">High-level penalty <span style="color:#6abf6a">None</span></div>`;}
+  else{rows+=`<div class="penalty-row">High-level mult. <span style="color:${hlp>=0.5?'#c9a84c':'#c04040'}">${Math.round(hlp*100)}%</span></div>`;}
+  rows+=`<div class="penalty-row">100% window <span>alvl ${Math.max(1,clvl-5)}–${Math.min(99,clvl+5)}</span></div>`;
+  rows+=`<div class="penalty-row">Zones in window <span>${data.filter(z=>z.diff_lvl<=5).length}</span></div>`;
+  const best=data.reduce((a,b)=>a.effXP>b.effXP?a:b);
+  rows+=`<div class="penalty-row">Best zone <span style="color:#f0c050">${best.name}</span></div>`;
+  document.getElementById('penalty-list').innerHTML=rows;
+  const grouped={};data.forEach(z=>{if(!grouped[z.alvl])grouped[z.alvl]=0;grouped[z.alvl]++;});
+  const alvls=Object.keys(grouped).map(Number).sort((a,b)=>b-a).slice(0,8);
+  document.getElementById('zone-ref').innerHTML=alvls.map(alvl=>{const d2=Math.abs(clvl-alvl),ldp=getLevelDiffPenalty(d2),col=ldp>=1?'#6abf6a':ldp>=0.5?'#c9a84c':'#c04040';return`<div class="penalty-row">alvl ${alvl} <span style="color:${col}">±${d2} → ${Math.round(ldp*100)}%</span></div>`;}).join('');
+}
+
+function buildLegend(){
+  document.getElementById('legend').innerHTML=Object.entries(ACT_BRIGHT).map(([a,c])=>`<div class="legend-item"><div class="legend-swatch" style="background:${c}"></div>Act ${a}</div>`).join('')+
+  `<div class="legend-item"><div class="legend-swatch" style="background:#6abf6a"></div>≥70%</div>`+
+  `<div class="legend-item"><div class="legend-swatch" style="background:#c9a84c"></div>40–69%</div>`+
+  `<div class="legend-item"><div class="legend-swatch" style="background:#c0602a"></div>&lt;40%</div>`+
+  `<div class="legend-item" style="gap:4px"><div style="width:14px;height:1px;border-top:1px dashed rgba(201,168,76,0.4)"></div>Base XP</div>`;
+}
+
+const tooltip=document.getElementById('tooltip');
+canvas.addEventListener('mousemove',e=>{
+  const r=canvas.getBoundingClientRect(),dpr=window.devicePixelRatio||1;
+  const mx=(e.clientX-r.left)*(canvas.width/r.width/dpr),my=(e.clientY-r.top)*(canvas.height/r.height/dpr);
+  const hit=rects.find(r=>mx>=r.x&&mx<=r.x+r.w&&my>=r.y&&my<=r.y+r.h);
+  if(hit){const z=hit.zone;document.getElementById('tt-name').textContent=z.name;document.getElementById('tt-alvl').textContent=z.alvl;document.getElementById('tt-diff').textContent=(clvl>z.alvl?'+':clvl<z.alvl?'-':'')+z.diff_lvl;document.getElementById('tt-lvlpen').textContent=Math.round(z.ldp*100)+'%';document.getElementById('tt-hlpen').textContent=diff==='hell'?Math.round(z.hlp*100)+'%':'N/A';document.getElementById('tt-eff').textContent=Math.round(z.effPct*100)+'%';tooltip.style.display='block';tooltip.style.left=(e.clientX+14)+'px';tooltip.style.top=(e.clientY-10)+'px';}
+  else tooltip.style.display='none';
+});
+canvas.addEventListener('mouseleave',()=>{tooltip.style.display='none';});
+
+document.querySelectorAll('.diff-btn').forEach(btn=>btn.addEventListener('click',()=>{diff=btn.dataset.diff;document.querySelectorAll('.diff-btn').forEach(b=>b.className='diff-btn');btn.classList.add(`active-${diff}`);draw();}));
+document.getElementById('clvl').addEventListener('input',function(){clvl=parseInt(this.value);document.getElementById('clvl-val').textContent=clvl;draw();});
+document.querySelectorAll('[data-sort]').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('[data-sort]').forEach(b=>b.classList.remove('active'));btn.classList.add('active');sortMode=btn.dataset.sort;draw();}));
+
+draw();
+window.addEventListener('resize',draw);
+</script>
+</body>
+</html>

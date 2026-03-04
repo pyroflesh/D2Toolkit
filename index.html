@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D2R Toolkit</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  /* ── Hero ─────────────────────────────────────────────────────────────── */
+  .hero {
+    text-align: center;
+    padding: 56px 24px 48px;
+    position: relative;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(139,26,26,0.18) 0%, transparent 65%),
+      radial-gradient(ellipse at 20% 100%, rgba(201,168,76,0.06) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .hero-title .d2r { color: var(--blood); }
+  .hero-title .toolkit { color: var(--gold-bright); }
+
+  .hero-rule {
+    width: 120px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 18px auto;
+  }
+
+  .hero-sub {
+    font-style: italic;
+    color: var(--text-dim);
+    font-size: 1.05rem;
+    max-width: 480px;
+    margin: 0 auto 32px;
+    line-height: 1.6;
+  }
+
+  .hero-ornament {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold-dim);
+  }
+
+  /* ── Tool grid ────────────────────────────────────────────────────────── */
+  .tools-section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 64px;
+  }
+
+  .section-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    text-align: center;
+    margin-bottom: 24px;
+  }
+
+  .tools-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+  }
+
+  .tool-card {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.2s, box-shadow 0.2s, transform 0.18s;
+    box-shadow: 0 4px 18px var(--shadow);
+    position: relative;
+  }
+
+  .tool-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--card-accent, var(--gold)), transparent);
+    opacity: 0.6;
+    transition: opacity 0.2s;
+  }
+
+  .tool-card:hover {
+    border-color: var(--card-accent, var(--gold));
+    box-shadow: 0 6px 28px var(--shadow), 0 0 0 1px var(--card-accent, var(--gold));
+    transform: translateY(-2px);
+  }
+
+  .tool-card:hover::before { opacity: 1; }
+
+  .card-icon {
+    font-size: 2.2rem;
+    padding: 24px 24px 0;
+    line-height: 1;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,0.4));
+  }
+
+  .card-body {
+    padding: 14px 24px 20px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .card-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--card-accent, var(--gold-bright));
+    line-height: 1.2;
+  }
+
+  .card-desc {
+    font-size: 0.9rem;
+    color: var(--text-dim);
+    line-height: 1.55;
+    flex: 1;
+    font-style: italic;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-top: 4px;
+  }
+
+  .card-tag {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 2px;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    background: var(--bg-panel2);
+  }
+
+  .card-cta {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--card-accent, var(--gold));
+    padding: 12px 24px;
+    border-top: 1px solid var(--border-soft);
+    background: var(--bg-panel2);
+    transition: background 0.2s;
+  }
+
+  .tool-card:hover .card-cta { background: var(--bg-row-hover); }
+
+  .cta-arrow {
+    margin-left: auto;
+    font-size: 0.9rem;
+    transition: transform 0.2s;
+  }
+
+  .tool-card:hover .cta-arrow { transform: translateX(3px); }
+
+  /* ── Footer ───────────────────────────────────────────────────────────── */
+  footer {
+    border-top: 1px solid var(--border-soft);
+    padding: 20px 24px;
+    text-align: center;
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    font-style: italic;
+    line-height: 1.7;
+  }
+
+  @media (max-width: 640px) {
+    .hero { padding: 36px 16px 32px; }
+    .tools-section { padding: 0 14px 48px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="nav-brand" href="index.html">D2R <span>Toolkit</span></a>
+  <div class="nav-links">
+    <a class="nav-link" href="xp-chart.html">XP Chart</a>
+    <a class="nav-link" href="zone-reference.html">Zone Reference</a>
+    <a class="nav-link" href="runewords.html">Runewords</a>
+    <a class="nav-link" href="cube-recipes.html">Cube Recipes</a>
+    <a class="nav-link" href="stat-planner.html">Stat Planner</a>
+  </div>
+  <div class="nav-actions">
+    <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">☀ Light Mode</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow">Diablo II: Resurrected</div>
+  <div class="hero-title">
+    <span class="d2r">D2R</span><br>
+    <span class="toolkit">Toolkit</span>
+  </div>
+  <div class="hero-rule"></div>
+  <p class="hero-sub">A quick-reference companion for character progression, zone farming, crafting, and build planning.</p>
+  <div class="hero-ornament">✦ &nbsp; All data verified against patch 2.6 &nbsp; ✦</div>
+</div>
+
+<div class="tools-section">
+  <div class="section-label">✦ &nbsp; Tools &nbsp; ✦</div>
+  <div class="tools-grid">
+
+    <a class="tool-card" href="xp-chart.html" style="--card-accent:#c9a84c">
+      <div class="card-icon">📈</div>
+      <div class="card-body">
+        <div class="card-title">XP Efficiency Chart</div>
+        <div class="card-desc">Interactive chart showing effective XP per kill across all Hell zones relative to your current character level. Factors in level-difference penalties and high-level character penalties.</div>
+        <div class="card-tags">
+          <span class="card-tag">All Difficulties</span>
+          <span class="card-tag">Interactive</span>
+          <span class="card-tag">Level Scaling</span>
+        </div>
+      </div>
+      <div class="card-cta">Open Tool <span class="cta-arrow">→</span></div>
+    </a>
+
+    <a class="tool-card" href="zone-reference.html" style="--card-accent:#5aaad0">
+      <div class="card-icon">🗺️</div>
+      <div class="card-body">
+        <div class="card-title">Zone Reference</div>
+        <div class="card-desc">Complete zone connection map for all five acts. Includes waypoints, area levels for all three difficulties, quest locations, super uniques, and notable farming spots.</div>
+        <div class="card-tags">
+          <span class="card-tag">All Acts</span>
+          <span class="card-tag">Waypoints</span>
+          <span class="card-tag">Area Levels</span>
+        </div>
+      </div>
+      <div class="card-cta">Open Tool <span class="cta-arrow">→</span></div>
+    </a>
+
+    <a class="tool-card" href="runewords.html" style="--card-accent:#d07060">
+      <div class="card-icon">ᚱ</div>
+      <div class="card-body">
+        <div class="card-title">Runeword Reference</div>
+        <div class="card-desc">Searchable and filterable table of all runewords. Filter by base item type, rune availability, and stat bonuses. Includes rune order, required bases, and key properties.</div>
+        <div class="card-tags">
+          <span class="card-tag">Searchable</span>
+          <span class="card-tag">Filter by Type</span>
+          <span class="card-tag">All Runewords</span>
+        </div>
+      </div>
+      <div class="card-cta">Open Tool <span class="cta-arrow">→</span></div>
+    </a>
+
+    <a class="tool-card" href="cube-recipes.html" style="--card-accent:#6abf6a">
+      <div class="card-icon">⬡</div>
+      <div class="card-body">
+        <div class="card-title">Horadric Cube Recipes</div>
+        <div class="card-desc">Complete Horadric Cube recipe reference organised by category — rune upgrades, gem upgrades, crafted items, token recipes, and miscellaneous transmutations.</div>
+        <div class="card-tags">
+          <span class="card-tag">Rune Upgrades</span>
+          <span class="card-tag">Crafting</span>
+          <span class="card-tag">Gems</span>
+        </div>
+      </div>
+      <div class="card-cta">Open Tool <span class="cta-arrow">→</span></div>
+    </a>
+
+    <a class="tool-card" href="stat-planner.html" style="--card-accent:#a060d0">
+      <div class="card-icon">⚔️</div>
+      <div class="card-body">
+        <div class="card-title">Stat Planner</div>
+        <div class="card-desc">Plan your character's stat allocation across all seven classes. See breakpoints for strength requirements on popular gear, vitality investment, and energy shield calculations.</div>
+        <div class="card-tags">
+          <span class="card-tag">All Classes</span>
+          <span class="card-tag">Gear Breakpoints</span>
+          <span class="card-tag">Vita / ES</span>
+        </div>
+      </div>
+      <div class="card-cta">Open Tool <span class="cta-arrow">→</span></div>
+    </a>
+
+  </div>
+</div>
+
+<footer>
+  D2R Toolkit &nbsp;·&nbsp; All data sourced from game files and verified community resources &nbsp;·&nbsp; Patch 2.6
+  <br>Not affiliated with Blizzard Entertainment or Activision.
+</footer>
+
+<script src="site.js"></script>
+</body>
+</html>

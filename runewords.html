@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Runewords — D2R Toolkit</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .filters {
+    display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; align-items: center;
+  }
+  .filters input[type=search] { flex: 1; min-width: 180px; }
+
+  .filter-group { display: flex; gap: 4px; flex-wrap: wrap; }
+
+  .rw-table-wrap {
+    background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 3px; overflow: hidden;
+    box-shadow: 2px 2px 12px var(--shadow); position: relative;
+  }
+  .rw-table-wrap::before {
+    content:'';position:absolute;top:0;left:0;right:0;height:2px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  }
+
+  .rw-table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+  .rw-table th {
+    font-family:'Cinzel',serif; font-size:0.63rem; font-weight:600;
+    letter-spacing:0.08em; text-transform:uppercase; color:var(--text-dim);
+    padding:9px 12px; text-align:left; border-bottom:1px solid var(--border);
+    background:var(--bg-panel2); cursor:pointer; user-select:none; white-space:nowrap;
+  }
+  .rw-table th:hover { color:var(--gold); }
+  .rw-table th.sorted { color:var(--gold-bright); }
+  .rw-table th.sorted::after { content:' ↓'; }
+  .rw-table th.sorted.asc::after { content:' ↑'; }
+
+  .rw-table td {
+    padding:7px 12px; border-bottom:1px solid var(--border-soft);
+    vertical-align:top; color:var(--text); line-height:1.4;
+  }
+  .rw-table tr:last-child td { border-bottom:none; }
+  .rw-table tr:hover td { background:var(--bg-row-hover); }
+
+  .rw-name { font-family:'Cinzel',serif; font-size:0.82rem; font-weight:700; color:var(--gold-bright); }
+  .rw-runes { display:flex; flex-wrap:wrap; gap:3px; margin-top:3px; }
+
+  .rw-props { font-size:0.8rem; color:var(--text-dim); line-height:1.5; }
+  .rw-props span { display:block; }
+
+  .bases { display:flex; flex-wrap:wrap; gap:3px; }
+  .base-chip {
+    font-family:'Cinzel',serif; font-size:0.62rem; padding:1px 6px;
+    border-radius:2px; border:1px solid var(--border); color:var(--text-dim);
+    background:var(--bg-panel2); white-space:nowrap;
+  }
+
+  .rlvl { font-family:'Cinzel',serif; font-size:0.78rem; color:var(--text-dim); }
+
+  .count-bar {
+    font-family:'Cinzel',serif; font-size:0.68rem; letter-spacing:0.06em;
+    color:var(--text-dim); text-align:right; padding:8px 12px;
+    border-top:1px solid var(--border-soft); background:var(--bg-panel2);
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="nav-brand" href="index.html">D2R <span>Toolkit</span></a>
+  <div class="nav-links">
+    <a class="nav-link" href="xp-chart.html">XP Chart</a>
+    <a class="nav-link" href="zone-reference.html">Zone Reference</a>
+    <a class="nav-link" href="runewords.html">Runewords</a>
+    <a class="nav-link" href="cube-recipes.html">Cube Recipes</a>
+    <a class="nav-link" href="stat-planner.html">Stat Planner</a>
+  </div>
+  <div class="nav-actions">
+    <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">☀ Light Mode</button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-header">
+    <div class="page-title">Runeword Reference</div>
+    <div class="page-subtitle">All runewords · searchable and filterable by type</div>
+  </div>
+
+  <div class="filters mb-16">
+    <input type="search" id="rw-search" placeholder="Search name, runes, or stats…">
+    <div class="filter-group" id="type-filters">
+      <button class="btn active" data-type="all">All Types</button>
+      <button class="btn" data-type="Weapon">Weapons</button>
+      <button class="btn" data-type="Armor">Armor</button>
+      <button class="btn" data-type="Shield">Shields</button>
+      <button class="btn" data-type="Helm">Helms</button>
+    </div>
+  </div>
+
+  <div class="rw-table-wrap">
+    <table class="rw-table" id="rw-table">
+      <thead>
+        <tr>
+          <th data-col="name">Name</th>
+          <th data-col="runes">Rune Order</th>
+          <th data-col="bases">Bases</th>
+          <th data-col="rlvl" class="sorted">Req Lvl ↓</th>
+          <th data-col="props">Key Properties</th>
+        </tr>
+      </thead>
+      <tbody id="rw-body"></tbody>
+    </table>
+    <div class="count-bar" id="rw-count"></div>
+  </div>
+
+  <div class="footnotes">
+    ✦ Bases must be non-magical (grey / white) with the exact number of sockets shown &nbsp;·&nbsp;
+    Runes must be inserted in the exact order listed &nbsp;·&nbsp;
+    Ladder-only runewords require a ladder or online character
+  </div>
+</div>
+
+<script src="site.js"></script>
+<script>
+// [name, runes[], bases[], rlvl, ladder, keyProps[], types[]]
+const RUNEWORDS = [
+  ["Ancient's Pledge","Ral Ort Tal".split(" "),["Shield"],21,false,["+50% Enhanced Defense","Cold/Lightning/Fire/Poison Resist +43%","10% Damage Taken Goes to Mana"],["Shield"]],
+  ["Armageddon",     "Jah Il Ith".split(" "),  ["Helm"],  75,true, ["+2 All Skills","Indestructible","Slows Target 20%","Replenish Life +10"],["Helm"]],
+  ["Beast",          "Ber Tir Um Mal Lum".split(" "),["Axe","Scepter","Hammer"],63,true,["Level 9 Fanaticism Aura","40% IAS","240–270% Enhanced Damage","Polymorphs wielder to Bear"],["Weapon"]],
+  ["Black",          "Thul Io Nef".split(" "),  ["Club","Mace","Hammer"],35,false,["120% Enhanced Damage","Knockback","40% Crushing Blow","Open Wounds"],["Weapon"]],
+  ["Bone",           "Sol Um Um".split(" "),    ["Armor"], 47,false,["+2 Necromancer Skills","15% Chance to Cast Bone Armor","15% Chance to Cast Bone Spear","Replenish Life +10"],["Armor"]],
+  ["Bramble",        "Ral Ohm Sur Eth".split(" "),["Armor"],61,true,["Level 15–21 Thorns Aura","50% FHR","25–50% To Poison Skill Damage","+300 Defense"],["Armor"]],
+  ["Brand",          "Jah Lo Mal Gul".split(" "),["Bow","Crossbow"],65,true,["35% Chance to Cast Amplify Damage","100% Chance to Cast Bone Spear","Fires Explosive Arrows","Slows Target 20%"],["Weapon"]],
+  ["Breath of the Dying","Vex Hel El Eld Zod Eth".split(" "),["Weapon"],69,false,["60% IAS","350–400% Enhanced Damage","12–15% Life Stolen","Indestructible"],["Weapon"]],
+  ["Call to Arms",   "Amn Ral Mal Ist Ohm".split(" "),["Weapon"],57,true,["Level 2–6 Battle Command","Level 1–6 Battle Orders","Level 1–4 Battle Cry","+2–6 All Skills"],["Weapon"]],
+  ["Chains of Honor","Dol Um Ber Ist".split(" "),["Armor"],63,true,["+2 All Skills","70% Enhanced Damage","8% Life Stolen","All Resistances +65","Replenish Life +7"],["Armor"]],
+  ["Chaos",          "Fal Ohm Um".split(" "),   ["Claw"],  57,false,["9% Chance to Cast Frozen Orb","11% Chance to Cast Charged Bolt","35% Whirlwind","+240–290% Enhanced Damage"],["Weapon"]],
+  ["Crescent Moon",  "Shael Um Tir".split(" "),  ["Axe","Sword","Polearm"],47,false,["10% Chance to Cast Static Field","Ignore Target Defense","-35% Enemy Lightning Resist","+2–3 Mana per Kill"],["Weapon"]],
+  ["Delirium",       "Lem Ist Io".split(" "),    ["Helm"],  51,false,["1% Chance to Transform Into Cow","2% Chance to Cast Terror","6% Chance to Cast Confuse","Level 17 Attract"],["Helm"]],
+  ["Destruction",    "Vex Lo Ber Jah Ko".split(" "),["Sword","Polearm"],65,false,["23% Chance to Cast Volcano","15% Chance to Cast Molten Boulder","100% Chance to Cast Nova","350% Enhanced Damage"],["Weapon"]],
+  ["Doom",           "Hel Ohm Um Lo Cham".split(" "),["Axe","Polearm","Hammer"],67,false,["Level 12 Holy Freeze Aura","45% IAS","350% Enhanced Damage","-40–60% Cold Resist"],["Weapon"]],
+  ["Dragon",         "Sur Lo Sol".split(" "),    ["Armor","Shield"],61,true,["Level 14 Holy Fire Aura","360 Defense vs Missiles","Strength +5","All Resistances +3–5%"],["Armor","Shield"]],
+  ["Dream",          "Io Jah Pul".split(" "),    ["Helm","Shield"],65,true,["Level 15 Holy Shock Aura","20–30% FBR","Absorb Lightning 15%","+5 All Attributes"],["Helm","Shield"]],
+  ["Duress",         "Shael Um Thul".split(" "),  ["Armor"], 47,false,["40% FHR","10–20% Enhanced Damage","All Resistances +15","Open Wounds 33%","Crushing Blow 15%"],["Armor"]],
+  ["Edge",           "Tir Tal Amn".split(" "),   ["Bow","Crossbow"],25,true,["Level 15 Thorns Aura","+35% IAS","Prevent Monster Heal","+5–10 All Resistances"],["Weapon"]],
+  ["Enigma",         "Jah Ith Ber".split(" "),   ["Armor"], 65,true,["+2 All Skills","Teleport","+0.75/lvl Strength","+1 To Teleport","750–775% Enhanced Defense"],["Armor"]],
+  ["Enlightenment",  "Pul Ral Sol".split(" "),   ["Armor"], 45,false,["5% Chance to Cast Blaze","5% Chance to Cast Fire Ball","2% Chance to Cast Blaze on Hit","+1 Sorceress Skills"],["Armor"]],
+  ["Eternity",       "Amn Ber Ist Sol Sur".split(" "),["Melee"],63,false,["Indestructible","260–310% Enhanced Damage","9% Life Stolen","Level 8 Revive","Slow Target 33%"],["Weapon"]],
+  ["Exile",          "Vex Ohm Ist Dol".split(" "), ["Paladin Shield"],57,true,["Level 13–16 Defiance Aura","Reanimate As: Returned","Replenish Life +16","+30% FBR"],["Shield"]],
+  ["Faith",          "Ohm Jah Lem Eld".split(" "),["Bow","Crossbow"],65,true,["Level 12–15 Fanaticism Aura","300% Enhanced Damage","+9–11 Min Damage","All Resistances +15"],["Weapon"]],
+  ["Famine",         "Fal Ohm Ort Jah".split(" "),["Axe","Hammer"],65,false,["30% IAS","320–370% Enhanced Damage","Ignore Target Defense","Magic Damage 180–200"],["Weapon"]],
+  ["Flickering Flame","Nef Pul Vex".split(" "),  ["Helm"],  55,true,["Level 4–8 Resist Fire Aura","-10–15% Enemy Fire Resist","+30% Enhanced Defense","Mana Regeneration 50%"],["Helm"]],
+  ["Fortitude",      "El Sol Dol Lo".split(" "),  ["Weapon","Armor"],59,true,["300% Enhanced Damage (weapon)","1.25% Absorb Lightning per Level","All Resistances +25–30","12% Damage Taken Goes to Mana"],["Weapon","Armor"]],
+  ["Fury",           "Jah Gul Eth".split(" "),   ["Melee"], 65,false,["40% IAS","209% Enhanced Damage","Ignore Target Defense","6% Life Stolen","6 Frames Attack"],["Weapon"]],
+  ["Gloom",          "Fal Um Pul".split(" "),    ["Armor"], 47,false,["15% Chance to Cast Dim Vision","All Resistances +10","Absorb Attacker's 3% Mana","+10% FHR"],["Armor"]],
+  ["Grief",          "Eth Tir Lo Mal Ral".split(" "),["Sword","Axe"],59,true,["35% IAS","+340–400 Damage","Ignore Target Defense","-25% Enemy Poison Resist","Prevent Monster Heal"],["Weapon"]],
+  ["Hand of Justice","Sur Cham Amn Lo".split(" "),["Weapon"],67,false,["Level 16 Holy Fire Aura","100% Chance to Cast Blaze on Striking","20% IAS","33% Deadly Strike"],["Weapon"]],
+  ["Harmony",        "Tir Ith Sol Ko".split(" "), ["Bow","Crossbow"],39,false,["Level 10 Vigor Aura","200–275% Enhanced Damage","+9 Min Damage","Revive on Level-Up"],["Weapon"]],
+  ["Heart of the Oak","Ko Vex Pul Thul".split(" "),["Staff","Mace"],55,false,["+3 All Skills","40% FCR","75% Enhanced Defense","+10 Resistances","Level 4 Oak Sage"],["Weapon"]],
+  ["Holy Thunder",   "Eth Ral Ort Tal".split(" "),["Scepter"],21,false,["+60% Enhanced Damage","-25% Enemy Lightning Resist","Level 7 Chain Lightning","All Resistances +15"],["Weapon"]],
+  ["Honor",          "Amn El Ith Tir Sol".split(" "),["Melee"],27,false,["160% Enhanced Damage","+9 Min Damage","Replenish Life +10","25% Deadly Strike","1–3 Mana per Kill"],["Weapon"]],
+  ["Ice",            "Amn Shael Jah Lo".split(" "),["Bow","Crossbow"],65,true,["Level 18 Holy Freeze Aura","100% Chance to Cast Chain Lightning","25% Deadly Strike","Cold Absorb 18%"],["Weapon"]],
+  ["Infinity",       "Ber Mal Ber Ist".split(" "),["Polearm","Weapon"],63,true,["Level 12 Conviction Aura","50% FBR","Ignore Target Defense","-45–55% Enemy Lightning Resist"],["Weapon"]],
+  ["Insight",        "Ral Tir Tal Sol".split(" "),["Polearm","Staff"],27,false,["Level 12–17 Meditation Aura","200–260% Enhanced Damage","+1–6 All Skills","23% FCR"],["Weapon"]],
+  ["King's Grace",   "Amn Ral Thul".split(" "),  ["Sword","Scepter"],25,false,["100% Enhanced Damage","+100% Damage vs Demons/Undead","+50 Attack Rating vs Demons","+2 Mana on Kill"],["Weapon"]],
+  ["Kingslayer",     "Mal Um Gul Fal".split(" "), ["Sword","Axe"],   53,false,["30% IAS","230–270% Enhanced Damage","25% Crushing Blow","40% Deadly Strike","33% Open Wounds"],["Weapon"]],
+  ["Last Wish",      "Jah Mal Jah Sur Jah Ber".split(" "),["Sword","Hammer","Axe"],65,true,["6% Chance to Cast Slow Missiles","10% Chance to Cast Life Tap","Level 17 Might Aura","Ignore Target Defense"],["Weapon"]],
+  ["Lawbringer",     "Amn Lem Ko".split(" "),    ["Sword","Hammer","Scepter"],43,false,["Level 16–18 Sanctuary Aura","20% Chance to Cast Decrepify","Slain Monsters RIP","Prevent Monster Heal"],["Weapon"]],
+  ["Leaf",           "Tir Ral".split(" "),        ["Staff"],  19,false,["+3 Fire Skills","Adds 5–30 Fire Damage","+3 Inferno/Warmth/Firebolt","Fire Resist +33%"],["Weapon"]],
+  ["Lionheart",      "Hel Lum Fal".split(" "),   ["Armor"], 41,false,["+20% Enhanced Damage","All Resistances +30","+25 Strength","+10 Dexterity","+50 Life"],["Armor"]],
+  ["Lore",           "Ort Sol".split(" "),        ["Helm"],   27,false,["+1 All Skills","+10 Energy","Lightning Resist +30","Damage Reduced 7","Replenish Life +2"],["Helm"]],
+  ["Malice",         "Ith El Eth".split(" "),     ["Melee"], 15,false,["33% Enhanced Damage","-100 To Monster Defense","Prevent Monster Heal","Open Wounds","-1 to Light Radius"],["Weapon"]],
+  ["Melody",         "Shael Ko Nef".split(" "),   ["Bow","Crossbow"],39,false,["+3 Bow & Crossbow Skills","20% IAS","Knockback","+3 Valkyrie/Slow Missiles/Multiple Shot"],["Weapon"]],
+  ["Memory",         "Lum Io Sol Eth".split(" "), ["Staff"],   37,false,["+3 Sorceress Skills","33% FCR","+9 Min Damage","Increase Max Mana 20%","-7 Energy Shield Damage"],["Weapon"]],
+  ["Nadir",          "Nef Tir".split(" "),        ["Helm"],   13,false,["+50% Enhanced Defense","Cloak of Shadows Level 13","-33% Light Radius","Level 3 Cloak of Shadows"],["Helm"]],
+  ["Oath",           "Shael Pul Mal Lum".split(" "),["Sword","Axe","Mace"],49,false,["30% IAS","210–340% Enhanced Damage","Indestructible","30–50% Deadly Strike","Level 16 Heart of Wolverine"],["Weapon"]],
+  ["Obedience",      "Hel Ko Thul Eth Fal".split(" "),["Polearm"],41,false,["30% FHR","370% Enhanced Damage","40% Crushing Blow","-25% Enemy Fire Resist","All Resistances +20–30"],["Weapon"]],
+  ["Passion",        "Dol Eld Hel Ist".split(" "),["Melee"],  43,false,["25% IAS","160–210% Enhanced Damage","Level 3 Heart of Wolverine","Hit Blinds Target","Berserk/Zeal +1"],["Weapon"]],
+  ["Peace",          "Shael Thul Amn".split(" "), ["Armor"], 29,false,["4% Chance to Cast Valkyrie","Level 2 Concentration","20% FHR","Attacker Flees After Hit","Cold Resist +30%"],["Armor"]],
+  ["Phoenix",        "Vex Vex Lo Jah".split(" "), ["Weapon","Shield"],65,true,["Level 10–15 Redemption Aura","350–400% Enhanced Damage","-28% Enemy Fire Resist","All Resistances +28–48"],["Weapon","Shield"]],
+  ["Plague",         "Cham Shael Um".split(" "),  ["Sword"],  67,true,["20% Chance to Cast Poison Nova","25% Chance to Cast Amp Damage","Freezes Target","Level 13–17 Cleansing Aura"],["Weapon"]],
+  ["Pride",          "Cham Sur Io Lo".split(" "), ["Polearm"],67,true,["Level 16–20 Concentration Aura","260–300% Bonus AR","20% Deadly Strike","Replenish Life +8"],["Weapon"]],
+  ["Principle",      "Ral Gul Eld".split(" "),    ["Armor"], 55,false,["100% Chance to Cast Holy Bolt","+2 Paladin Skills","+50% Enhanced Defense","All Resistances +15%"],["Armor"]],
+  ["Prudence",       "Mal Tir".split(" "),        ["Armor"], 49,false,["25% FHR","140–170% Enhanced Defense","All Resistances +25–35","Damage Reduced 3–5","Replenish Life +17"],["Armor"]],
+  ["Radiance",       "Nef Sol Ith".split(" "),    ["Helm"],   27,false,["+75% Enhanced Defense","15% Mana Regen","Replenish Life +10","+33 Mana","Damage Reduced 7"],["Helm"]],
+  ["Rain",           "Ort Mal Ith".split(" "),    ["Armor"], 49,false,["5% Chance to Cast Cyclone Armor","5% Chance to Cast Twister","2% Chance to Cast Tornado","+2 Druid Skills"],["Armor"]],
+  ["Rhyme",          "Shael Eth".split(" "),      ["Shield"],29,false,["20% FCR","All Resistances +25","Cannot Be Frozen","Regenerate Mana 15%","Magic Find +25%"],["Shield"]],
+  ["Rift",           "Hel Ko Lem Gul".split(" "), ["Scepter","Polearm"],53,true,["20% Chance to Cast Tornado","16% Chance to Cast Blessed Hammer","Indestructible","+30% Enhanced Defense","Level 21 Weapon Mastery"],["Weapon"]],
+  ["Sanctuary",      "Ko Ko Mal".split(" "),      ["Shield"],49,false,["+20% FBR","All Resistances +50–75","20% Bonus AR vs Undead","20% Absorb Magic","+250 Defense vs Melee"],["Shield"]],
+  ["Silence",        "Dol Eld Hel Ist Tir Vex".split(" "),["Melee"],55,false,["200% Enhanced Damage","All Resistances +75","30% FCR","11% Mana Stolen","Prevent Monster Heal"],["Weapon"]],
+  ["Smoke",          "Nef Lum".split(" "),        ["Armor"], 37,false,["+75% Enhanced Defense","All Resistances +50","20% FHR","Level 6 Weaken","Attacker Flees After Hit"],["Armor"]],
+  ["Spirit",         "Tal Thul Ort Amn".split(" "),["Sword","Shield"],25,false,["+2 All Skills","35% FCR","55 Mana","250 Defense vs Missiles","89–112 Magic Absorption"],["Weapon","Shield"]],
+  ["Splendor",       "Eth Lum".split(" "),        ["Shield"],37,false,["+1 All Skills","10% FCR","20% FBR","+60–100% Enhanced Defense","Magic Find +20%"],["Shield"]],
+  ["Stealth",        "Tal Eth".split(" "),        ["Armor"], 17,false,["25% FHR","25% FCR","+6 Dexterity","Mana Regen 15%","Attacker Flees After Hit"],["Armor"]],
+  ["Steel",          "Tir El".split(" "),         ["Sword","Axe","Mace"],13,false,["20% IAS","25% Open Wounds","+3 Min Damage","50% Target Defense","+1 Light Radius"],["Weapon"]],
+  ["Stone",          "Shael Um Pul Lum".split(" "),["Armor"],47,false,["60% FHR","250–290% Enhanced Defense","Molten Boulder Level 16","Clay Golem Level 16","+300 Defense"],["Armor"]],
+  ["Strength",       "Amn Tir".split(" "),        ["Melee"],25,false,["35% Enhanced Damage","25% Crushing Blow","7% Life Stolen","2 Mana After Each Kill"],["Weapon"]],
+  ["Treachery",      "Shael Thul Lem".split(" "), ["Armor"],43,false,["5% Chance to Cast Fade","25% Chance to Cast Venom","45% IAS","Cold Resist +30","Lightning Resist +30"],["Armor"]],
+  ["Venom",          "Tal Dol Mal".split(" "),    ["Weapon"],49,false,["Ignore Target Defense","312 Poison Damage","7% Mana Stolen","Prevent Monster Heal","Level 13 Poison Nova"],["Weapon"]],
+  ["Wealth",         "Lem Ko Tir".split(" "),     ["Armor"],43,false,["+10 Dexterity","300% Extra Gold","100% Magic Find","+2 Mana per Kill"],["Armor"]],
+  ["White",          "Dol Io".split(" "),         ["Wand"],  35,false,["+3 Poison & Bone Skills","20% FCR","+10 Vitality","+13 Mana","Bone Armor Level 3"],["Weapon"]],
+  ["Wind",           "Sur El".split(" "),         ["Melee"],61,false,["10% Chance to Cast Tornado","20% IAS","40% FHR","Resist All +15","Blind Attacker"],["Weapon"]],
+  ["Wrath",          "Pul Lum Ber Mal".split(" "),["Bow","Crossbow"],63,true,["30% Chance to Cast Decrepify","5% Chance to Cast Life Tap","Indestructible","Ignore Target Defense","Level 10–15 Fanaticism"],["Weapon"]],
+  ["Zephyr",         "Ort Eth".split(" "),        ["Bow","Crossbow"],21,false,["33% Piercing Attack","+33% Enhanced Damage","-25% Target Defense","+66 Attack Rating","7% Chance to Cast Twister"],["Weapon"]],
+];
+
+let currentType='all', currentSort='rlvl', sortAsc=false;
+let searchTerm='';
+
+function getTypes(rw){ return rw[6]; }
+
+function matchesType(rw){
+  if(currentType==='all') return true;
+  return getTypes(rw).some(t=>t===currentType);
+}
+
+function matchesSearch(rw){
+  if(!searchTerm) return true;
+  const q=searchTerm.toLowerCase();
+  return rw[0].toLowerCase().includes(q)
+    || rw[1].join(' ').toLowerCase().includes(q)
+    || rw[5].join(' ').toLowerCase().includes(q)
+    || rw[2].join(' ').toLowerCase().includes(q);
+}
+
+function renderTable(){
+  let rows=RUNEWORDS.filter(r=>matchesType(r)&&matchesSearch(r));
+  rows.sort((a,b)=>{
+    let va,vb;
+    if(currentSort==='name'){va=a[0];vb=b[0];return sortAsc?va.localeCompare(vb):vb.localeCompare(va);}
+    if(currentSort==='rlvl'){va=a[3];vb=b[3];return sortAsc?va-vb:vb-va;}
+    if(currentSort==='runes'){va=a[1].length;vb=b[1].length;return sortAsc?va-vb:vb-va;}
+    return 0;
+  });
+
+  const tbody=document.getElementById('rw-body');
+  tbody.innerHTML='';
+  rows.forEach(rw=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td>
+        <div class="rw-name">${rw[0]}</div>
+        ${rw[4]?'<div style="margin-top:3px"><span class="tag tag-quest">Ladder Only</span></div>':''}
+      </td>
+      <td>
+        <div class="rw-runes">${rw[1].map(r=>`<span class="rune-chip">${r}</span>`).join('')}</div>
+        <div style="font-size:0.72rem;color:var(--text-dim);margin-top:3px;font-family:'Cinzel',serif">${rw[1].length} runes</div>
+      </td>
+      <td><div class="bases">${rw[2].map(b=>`<span class="base-chip">${b}</span>`).join('')}</div></td>
+      <td><span class="rlvl">${rw[3]}</span></td>
+      <td><div class="rw-props">${rw[5].map(p=>`<span>· ${p}</span>`).join('')}</div></td>
+    `;
+    tbody.appendChild(tr);
+  });
+  document.getElementById('rw-count').textContent=`Showing ${rows.length} of ${RUNEWORDS.length} runewords`;
+}
+
+// Sort
+document.querySelectorAll('.rw-table th[data-col]').forEach(th=>{
+  th.addEventListener('click',()=>{
+    const col=th.dataset.col;
+    if(currentSort===col){sortAsc=!sortAsc;}else{currentSort=col;sortAsc=false;}
+    document.querySelectorAll('.rw-table th').forEach(h=>{h.classList.remove('sorted','asc');});
+    th.classList.add('sorted');if(sortAsc)th.classList.add('asc');
+    renderTable();
+  });
+});
+
+// Type filter
+document.querySelectorAll('#type-filters .btn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('#type-filters .btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentType=btn.dataset.type;
+    renderTable();
+  });
+});
+
+// Search
+document.getElementById('rw-search').addEventListener('input',function(){
+  searchTerm=this.value.trim();renderTable();
+});
+
+renderTable();
+</script>
+</body>
+</html>

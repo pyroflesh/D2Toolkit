@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cube Recipes — D2R Toolkit</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .cat-tabs {
+    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px;
+  }
+
+  .recipe-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 14px;
+  }
+
+  .recipe-card {
+    background: var(--bg-panel); border: 1px solid var(--border);
+    border-radius: 3px; overflow: hidden;
+    box-shadow: 2px 2px 8px var(--shadow);
+    transition: background 0.3s, border-color 0.2s;
+  }
+  .recipe-card:hover { border-color: var(--gold-dim); }
+
+  .recipe-head {
+    padding: 8px 12px;
+    background: var(--bg-panel2);
+    border-bottom: 1px solid var(--border-soft);
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  .recipe-result {
+    font-family: 'Cinzel', serif; font-size: 0.78rem; font-weight: 700;
+    color: var(--gold-bright); flex: 1;
+  }
+
+  .recipe-body { padding: 10px 12px; }
+
+  .ingredient-list {
+    display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px;
+  }
+
+  .ingredient {
+    display: flex; align-items: center; gap: 7px;
+    font-size: 0.85rem; color: var(--text);
+  }
+
+  .ing-plus {
+    font-family: 'Cinzel', serif; font-size: 0.7rem;
+    color: var(--gold-dim); min-width: 12px; text-align: center;
+  }
+
+  .ing-name { flex: 1; }
+
+  .recipe-note {
+    font-size: 0.78rem; color: var(--text-dim);
+    font-style: italic; margin-top: 6px;
+    padding-top: 6px; border-top: 1px solid var(--border-soft);
+    line-height: 1.5;
+  }
+
+  .search-bar { margin-bottom: 16px; }
+  .search-bar input { width: 100%; max-width: 440px; }
+
+  .rune-seq { display: flex; flex-wrap: wrap; gap: 3px; }
+  .gem-chip {
+    font-family: 'Cinzel', serif; font-size: 0.62rem; padding: 1px 6px;
+    border-radius: 2px; border: 1px solid; line-height: 1.5; white-space: nowrap;
+  }
+  .gem-chip.flawed   { background: rgba(120,80,160,0.1); border-color: rgba(120,80,160,0.35); color: #b090e0; }
+  .gem-chip.normal   { background: rgba(80,120,80,0.1);  border-color: rgba(80,120,80,0.35);  color: #80c080; }
+  .gem-chip.flawless { background: rgba(80,120,180,0.1); border-color: rgba(80,120,180,0.35); color: #80a8e0; }
+  .gem-chip.perfect  { background: rgba(220,180,40,0.12);border-color: rgba(220,180,40,0.4);  color: #e8c848; }
+  .gem-chip.rune     { background: rgba(201,168,76,0.1); border-color: rgba(201,168,76,0.4);  color: var(--gold-bright); }
+  .gem-chip.item     { background: rgba(180,60,40,0.1);  border-color: rgba(180,60,40,0.35);  color: #d07060; }
+  .gem-chip.misc     { background: rgba(60,140,140,0.1); border-color: rgba(60,140,140,0.35); color: #60c0c0; }
+
+  .count-note {
+    font-family: 'Cinzel', serif; font-size: 0.68rem; letter-spacing: 0.06em;
+    color: var(--text-dim); margin-bottom: 14px;
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="nav-brand" href="index.html">D2R <span>Toolkit</span></a>
+  <div class="nav-links">
+    <a class="nav-link" href="xp-chart.html">XP Chart</a>
+    <a class="nav-link" href="zone-reference.html">Zone Reference</a>
+    <a class="nav-link" href="runewords.html">Runewords</a>
+    <a class="nav-link" href="cube-recipes.html">Cube Recipes</a>
+    <a class="nav-link" href="stat-planner.html">Stat Planner</a>
+  </div>
+  <div class="nav-actions">
+    <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">☀ Light Mode</button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-header">
+    <div class="page-title">Horadric Cube Recipes</div>
+    <div class="page-subtitle">Transmutation recipes organised by category</div>
+  </div>
+
+  <div class="search-bar mb-16">
+    <input type="search" id="recipe-search" placeholder="Search recipes…">
+  </div>
+
+  <div class="cat-tabs" id="cat-tabs">
+    <button class="btn active" data-cat="all">All</button>
+    <button class="btn" data-cat="Rune Upgrade">Rune Upgrades</button>
+    <button class="btn" data-cat="Gem Upgrade">Gem Upgrades</button>
+    <button class="btn" data-cat="Crafting">Crafting</button>
+    <button class="btn" data-cat="Token">Tokens &amp; Respec</button>
+    <button class="btn" data-cat="Socket">Socketing</button>
+    <button class="btn" data-cat="Misc">Miscellaneous</button>
+  </div>
+
+  <div class="count-note" id="count-note"></div>
+  <div class="recipe-grid" id="recipe-grid"></div>
+
+  <div class="footnotes">
+    ✦ Normal difficulty only restriction: some recipes only work in Normal &nbsp;·&nbsp;
+    Ladder-only recipes require ladder characters &nbsp;·&nbsp;
+    Crafted items always have 4 sockets and 4 set affixes plus random magic mods
+  </div>
+</div>
+
+<script src="site.js"></script>
+<script>
+// [result, ingredients[], note, category, tags[]]
+// Ingredient: {name, type: 'rune'|'gem'|'item'|'misc'|'flawed'|'normal'|'flawless'|'perfect', qty}
+const RECIPES = [
+  // ─── Rune Upgrades ──────────────────────────────────────────────────────
+  {result:"El Rune",    cat:"Rune Upgrade", ingredients:[{name:"Eld × 3",type:"rune"}], note:"3 El → Eld → Tir… upgrades continue up the chain"},
+  {result:"Eld Rune",   cat:"Rune Upgrade", ingredients:[{name:"El × 3",type:"rune"}]},
+  {result:"Tir Rune",   cat:"Rune Upgrade", ingredients:[{name:"Eld × 3",type:"rune"}]},
+  {result:"Nef Rune",   cat:"Rune Upgrade", ingredients:[{name:"Tir × 3",type:"rune"}]},
+  {result:"Eth Rune",   cat:"Rune Upgrade", ingredients:[{name:"Nef × 3",type:"rune"}]},
+  {result:"Ith Rune",   cat:"Rune Upgrade", ingredients:[{name:"Eth × 3",type:"rune"}]},
+  {result:"Tal Rune",   cat:"Rune Upgrade", ingredients:[{name:"Ith × 3",type:"rune"}]},
+  {result:"Ral Rune",   cat:"Rune Upgrade", ingredients:[{name:"Tal × 3",type:"rune"}]},
+  {result:"Ort Rune",   cat:"Rune Upgrade", ingredients:[{name:"Ral × 3",type:"rune"}]},
+  {result:"Thul Rune",  cat:"Rune Upgrade", ingredients:[{name:"Ort × 3",type:"rune"}]},
+  {result:"Amn Rune",   cat:"Rune Upgrade", ingredients:[{name:"Thul × 3",type:"rune"},{name:"Chipped Topaz",type:"flawed"}]},
+  {result:"Sol Rune",   cat:"Rune Upgrade", ingredients:[{name:"Amn × 3",type:"rune"},{name:"Chipped Amethyst",type:"flawed"}]},
+  {result:"Shael Rune", cat:"Rune Upgrade", ingredients:[{name:"Sol × 3",type:"rune"},{name:"Chipped Sapphire",type:"flawed"}]},
+  {result:"Dol Rune",   cat:"Rune Upgrade", ingredients:[{name:"Shael × 3",type:"rune"},{name:"Chipped Ruby",type:"flawed"}]},
+  {result:"Hel Rune",   cat:"Rune Upgrade", ingredients:[{name:"Dol × 3",type:"rune"},{name:"Chipped Emerald",type:"flawed"}]},
+  {result:"Io Rune",    cat:"Rune Upgrade", ingredients:[{name:"Hel × 3",type:"rune"},{name:"Chipped Diamond",type:"flawed"}]},
+  {result:"Lum Rune",   cat:"Rune Upgrade", ingredients:[{name:"Io × 3",type:"rune"},{name:"Flawed Topaz",type:"normal"}]},
+  {result:"Ko Rune",    cat:"Rune Upgrade", ingredients:[{name:"Lum × 3",type:"rune"},{name:"Flawed Amethyst",type:"normal"}]},
+  {result:"Fal Rune",   cat:"Rune Upgrade", ingredients:[{name:"Ko × 3",type:"rune"},{name:"Flawed Sapphire",type:"normal"}]},
+  {result:"Lem Rune",   cat:"Rune Upgrade", ingredients:[{name:"Fal × 3",type:"rune"},{name:"Flawed Ruby",type:"normal"}]},
+  {result:"Pul Rune",   cat:"Rune Upgrade", ingredients:[{name:"Lem × 3",type:"rune"},{name:"Flawed Emerald",type:"normal"}]},
+  {result:"Um Rune",    cat:"Rune Upgrade", ingredients:[{name:"Pul × 2",type:"rune"},{name:"Flawed Diamond",type:"normal"}], note:"2 Pul = 1 Um (first 2-rune recipe)"},
+  {result:"Mal Rune",   cat:"Rune Upgrade", ingredients:[{name:"Um × 2",type:"rune"},{name:"Topaz",type:"normal"}]},
+  {result:"Ist Rune",   cat:"Rune Upgrade", ingredients:[{name:"Mal × 2",type:"rune"},{name:"Amethyst",type:"normal"}]},
+  {result:"Gul Rune",   cat:"Rune Upgrade", ingredients:[{name:"Ist × 2",type:"rune"},{name:"Sapphire",type:"normal"}]},
+  {result:"Vex Rune",   cat:"Rune Upgrade", ingredients:[{name:"Gul × 2",type:"rune"},{name:"Ruby",type:"normal"}]},
+  {result:"Ohm Rune",   cat:"Rune Upgrade", ingredients:[{name:"Vex × 2",type:"rune"},{name:"Emerald",type:"normal"}]},
+  {result:"Lo Rune",    cat:"Rune Upgrade", ingredients:[{name:"Ohm × 2",type:"rune"},{name:"Diamond",type:"normal"}]},
+  {result:"Sur Rune",   cat:"Rune Upgrade", ingredients:[{name:"Lo × 2",type:"rune"},{name:"Flawless Amethyst",type:"flawless"}]},
+  {result:"Ber Rune",   cat:"Rune Upgrade", ingredients:[{name:"Sur × 2",type:"rune"},{name:"Flawless Sapphire",type:"flawless"}]},
+  {result:"Jah Rune",   cat:"Rune Upgrade", ingredients:[{name:"Ber × 2",type:"rune"},{name:"Flawless Ruby",type:"flawless"}]},
+  {result:"Cham Rune",  cat:"Rune Upgrade", ingredients:[{name:"Jah × 2",type:"rune"},{name:"Flawless Emerald",type:"flawless"}]},
+  {result:"Zod Rune",   cat:"Rune Upgrade", ingredients:[{name:"Cham × 2",type:"rune"},{name:"Flawless Diamond",type:"flawless"}]},
+
+  // ─── Gem Upgrades ───────────────────────────────────────────────────────
+  {result:"Flawed Gem", cat:"Gem Upgrade", ingredients:[{name:"3 × Chipped Gem (same type)",type:"flawed"}], note:"Works for all gem types"},
+  {result:"Normal Gem", cat:"Gem Upgrade", ingredients:[{name:"3 × Flawed Gem (same type)",type:"normal"}]},
+  {result:"Flawless Gem",cat:"Gem Upgrade",ingredients:[{name:"3 × Normal Gem (same type)",type:"flawless"}]},
+  {result:"Perfect Gem", cat:"Gem Upgrade", ingredients:[{name:"3 × Flawless Gem (same type)",type:"perfect"}]},
+
+  // ─── Token / Respec ─────────────────────────────────────────────────────
+  {result:"Token of Absolution",cat:"Token",ingredients:[{name:"Twisted Essence of Suffering",type:"item"},{name:"Charged Essences of Hatred",type:"item"},{name:"Burning Essence of Terror",type:"item"},{name:"Festering Essence of Destruction",type:"item"}],note:"One token = one full respec. Essences drop from Act bosses on Hell difficulty"},
+
+  // ─── Socketing ──────────────────────────────────────────────────────────
+  {result:"1–6 Sockets (Weapon)",   cat:"Socket", ingredients:[{name:"Magical Weapon",type:"item"},{name:"Ral Rune",type:"rune"},{name:"Amn Rune",type:"rune"},{name:"Perfect Amethyst",type:"perfect"}], note:"Adds 1–6 sockets. Cannot exceed item max sockets"},
+  {result:"1–4 Sockets (Helm)",     cat:"Socket", ingredients:[{name:"Magical Helm",type:"item"},{name:"Ral Rune",type:"rune"},{name:"Thul Rune",type:"rune"},{name:"Perfect Sapphire",type:"perfect"}]},
+  {result:"1–4 Sockets (Armor)",    cat:"Socket", ingredients:[{name:"Magical Armor",type:"item"},{name:"Tal Rune",type:"rune"},{name:"Thul Rune",type:"rune"},{name:"Perfect Topaz",type:"perfect"}]},
+  {result:"1–4 Sockets (Shield)",   cat:"Socket", ingredients:[{name:"Magical Shield",type:"item"},{name:"Tal Rune",type:"rune"},{name:"Amn Rune",type:"rune"},{name:"Perfect Diamond",type:"perfect"}]},
+  {result:"Remove Gems/Runes",      cat:"Socket", ingredients:[{name:"Hel Rune",type:"rune"},{name:"Scroll of Town Portal",type:"misc"},{name:"Socketed Item",type:"item"}], note:"Destroys all gems/runes in item. Preserves the base item"},
+
+  // ─── Item Upgrades ───────────────────────────────────────────────────────
+  {result:"Exceptional Unique Item",cat:"Misc", ingredients:[{name:"Unique Item (Normal quality)",type:"item"},{name:"Pul Rune",type:"rune"},{name:"Pul Rune",type:"rune"},{name:"Perfect Emerald",type:"perfect"}], note:"Upgrades normal unique to exceptional. Ladder only"},
+  {result:"Elite Unique Item",      cat:"Misc", ingredients:[{name:"Unique Item (Exceptional)",type:"item"},{name:"Ber Rune",type:"rune"},{name:"Ber Rune",type:"rune"},{name:"Perfect Emerald",type:"perfect"}], note:"Upgrades exceptional unique to elite. Ladder only"},
+  {result:"Exceptional Rare Item",  cat:"Misc", ingredients:[{name:"Rare Item (Normal quality)",type:"item"},{name:"Sol Rune",type:"rune"},{name:"Sol Rune",type:"rune"},{name:"Perfect Emerald",type:"perfect"}]},
+  {result:"Elite Rare Item",        cat:"Misc", ingredients:[{name:"Rare Item (Exceptional)",type:"item"},{name:"Ohm Rune",type:"rune"},{name:"Ohm Rune",type:"rune"},{name:"Perfect Emerald",type:"perfect"}]},
+  {result:"Ethereal Upgrade (Weapon)",cat:"Misc",ingredients:[{name:"Non-Ethereal Weapon",type:"item"},{name:"Tal Rune",type:"rune"},{name:"Eth Rune",type:"rune"},{name:"Perfect Amethyst",type:"perfect"}], note:"Makes weapon ethereal (+50% damage). One-way"},
+  {result:"Ethereal Upgrade (Armor)",cat:"Misc", ingredients:[{name:"Non-Ethereal Armor",type:"item"},{name:"Tal Rune",type:"rune"},{name:"Eth Rune",type:"rune"},{name:"Perfect Sapphire",type:"perfect"}]},
+  {result:"Reroll Rare Item",       cat:"Misc", ingredients:[{name:"6 × Perfect Skull",type:"perfect"},{name:"Rare Item",type:"item"}], note:"Rerolls all mods on rare item. Keeps item type and level"},
+  {result:"Reroll Magic Item",      cat:"Misc", ingredients:[{name:"6 × Perfect Gem (same type)",type:"perfect"},{name:"Magic Item",type:"item"}], note:"Rerolls magic item mods"},
+  {result:"Imbue Item",             cat:"Misc", ingredients:[{name:"Rare Item",type:"item"},{name:"Khalim's Will",type:"item"}], note:"Quest reward — grants imbue"},
+  {result:"Socketed White Item",    cat:"Misc", ingredients:[{name:"Non-Magic Weapon",type:"item"},{name:"Ral Rune",type:"rune"},{name:"Sol Rune",type:"rune"},{name:"Perfect Emerald",type:"perfect"}], note:"Recipe exists for many item types with varying runes"},
+
+  // ─── Crafted Items ───────────────────────────────────────────────────────
+  {result:"Blood Item (Crafted)",   cat:"Crafting", ingredients:[{name:"Magic weapon/helm/armor/gloves/boots/belt/amulet/ring",type:"item"},{name:"Jewel",type:"item"},{name:"Ort Rune",type:"rune"},{name:"Perfect Skull",type:"perfect"}], note:"Blood items have life steal, open wounds, and life/manaleech affixes. Different item types use different rune + gem combos"},
+  {result:"Caster Item (Crafted)",  cat:"Crafting", ingredients:[{name:"Magic item (varies by slot)",type:"item"},{name:"Jewel",type:"item"},{name:"Amn Rune",type:"rune"},{name:"Perfect Amethyst",type:"perfect"}], note:"Caster items have FCR, mana, and regeneration affixes"},
+  {result:"Safety Item (Crafted)",  cat:"Crafting", ingredients:[{name:"Magic item (varies by slot)",type:"item"},{name:"Jewel",type:"item"},{name:"Thul Rune",type:"rune"},{name:"Perfect Sapphire",type:"perfect"}], note:"Safety items have damage reduction, block, and resistances"},
+  {result:"Hitpower Item (Crafted)",cat:"Crafting", ingredients:[{name:"Magic item (varies by slot)",type:"item"},{name:"Jewel",type:"item"},{name:"Nef Rune",type:"rune"},{name:"Perfect Ruby",type:"perfect"}], note:"Hitpower items have knockback, life, and FHR. All crafted items have 4 guaranteed fixed affixes + random magic mods"},
+
+  // ─── Miscellaneous ───────────────────────────────────────────────────────
+  {result:"Wirt's Leg + Tome of TP → Map to Cow Level", cat:"Misc", ingredients:[{name:"Wirt's Leg",type:"item"},{name:"Tome of Town Portal",type:"misc"}], note:"Opens Red Portal to Secret Cow Level from Rogue Encampment. Must have killed Diablo in that difficulty"},
+  {result:"Khalim's Will (Flail)",  cat:"Misc", ingredients:[{name:"Khalim's Eye",type:"item"},{name:"Khalim's Heart",type:"item"},{name:"Khalim's Brain",type:"item"},{name:"Khalim's Flail",type:"item"}], note:"Required for Act 3 Q5. Smash the Compelling Orb"},
+  {result:"Horadric Staff",         cat:"Misc", ingredients:[{name:"Horadric Cube",type:"item"},{name:"Shaft of the Horadric Staff",type:"item"},{name:"Horadric Scroll",type:"item"}], note:"Required for Act 2 Q5. Combine then use in Tal Rasha's tomb"},
+  {result:"Staff of Kings + Amulet of the Viper → Horadric Staff", cat:"Misc", ingredients:[{name:"Staff of Kings",type:"item"},{name:"Amulet of the Viper",type:"item"}]},
+  {result:"Scroll of Inifuss → Malah's Potion (cube while talking to NPC)", cat:"Misc", ingredients:[{name:"Deciphered Scroll of Inifuss",type:"misc"}], note:"Open scroll in cube after Deckard Cain deciphers it"},
+];
+
+let currentCat = 'all';
+let searchTerm  = '';
+
+function chipType(type) {
+  const map = {rune:'rune', item:'item', misc:'misc', flawed:'flawed', normal:'normal', flawless:'flawless', perfect:'perfect'};
+  return map[type] || 'misc';
+}
+
+function renderGrid() {
+  let items = RECIPES.filter(r => {
+    const catOk = currentCat === 'all' || r.cat === currentCat;
+    const q = searchTerm.toLowerCase();
+    const searchOk = !q ||
+      r.result.toLowerCase().includes(q) ||
+      r.cat.toLowerCase().includes(q) ||
+      r.ingredients.some(i => i.name.toLowerCase().includes(q)) ||
+      (r.note && r.note.toLowerCase().includes(q));
+    return catOk && searchOk;
+  });
+
+  document.getElementById('count-note').textContent = `${items.length} recipe${items.length!==1?'s':''} shown`;
+
+  const grid = document.getElementById('recipe-grid');
+  grid.innerHTML = '';
+  items.forEach(r => {
+    const card = document.createElement('div');
+    card.className = 'recipe-card';
+    card.innerHTML = `
+      <div class="recipe-head">
+        <div class="recipe-result">${r.result}</div>
+        <span class="tag tag-note">${r.cat}</span>
+      </div>
+      <div class="recipe-body">
+        <div class="ingredient-list">
+          ${r.ingredients.map((ing, i) => `
+            <div class="ingredient">
+              <span class="ing-plus">${i > 0 ? '+' : ' '}</span>
+              <span class="gem-chip ${chipType(ing.type)}">${ing.name}</span>
+            </div>
+          `).join('')}
+        </div>
+        ${r.note ? `<div class="recipe-note">${r.note}</div>` : ''}
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+document.querySelectorAll('#cat-tabs .btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#cat-tabs .btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentCat = btn.dataset.cat;
+    renderGrid();
+  });
+});
+
+document.getElementById('recipe-search').addEventListener('input', function() {
+  searchTerm = this.value.trim();
+  renderGrid();
+});
+
+renderGrid();
+</script>
+</body>
+</html>

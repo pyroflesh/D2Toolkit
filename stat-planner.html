@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stat Planner — D2R Toolkit</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .planner-grid {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 740px) { .planner-grid { grid-template-columns: 1fr; } }
+
+  /* Class selector */
+  .class-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 8px; margin-bottom: 18px;
+  }
+  .class-btn {
+    background: var(--bg-panel2); border: 1px solid var(--border);
+    border-radius: 3px; padding: 10px 8px; cursor: pointer;
+    text-align: center; transition: all 0.18s;
+    display: flex; flex-direction: column; gap: 4px; align-items: center;
+  }
+  .class-btn:hover { border-color: var(--gold-dim); }
+  .class-btn.active { border-color: var(--gold); background: rgba(201,168,76,0.08); }
+  .class-icon { font-size: 1.5rem; }
+  .class-name { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); }
+  .class-btn.active .class-name { color: var(--gold-bright); }
+
+  /* Left panel */
+  .stat-panel { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 3px; overflow: hidden; position: relative; }
+  .stat-panel::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+  .stat-panel-header { padding: 10px 14px; border-bottom: 1px solid var(--border); background: var(--bg-panel2); }
+  .stat-panel-title { font-family: 'Cinzel', serif; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
+  .stat-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+
+  .stat-row { display: flex; flex-direction: column; gap: 4px; }
+  .stat-label { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); display: flex; justify-content: space-between; }
+  .stat-val { color: var(--gold-bright); font-weight: 700; }
+  .stat-slider { display: flex; gap: 8px; align-items: center; }
+  .stat-slider input[type=range] { flex: 1; }
+  .stat-num { font-family: 'Cinzel', serif; font-size: 0.78rem; color: var(--gold); min-width: 32px; text-align: right; }
+
+  .stat-divider { height: 1px; background: var(--border-soft); margin: 2px 0; }
+
+  .stat-fixed { font-size: 0.85rem; color: var(--text-dim); display: flex; justify-content: space-between; padding: 2px 0; }
+  .stat-fixed span { color: var(--text); font-family: 'Cinzel', serif; font-size: 0.78rem; }
+
+  /* Points remaining */
+  .points-bar {
+    background: var(--bg-panel2); border: 1px solid var(--border);
+    border-radius: 3px; padding: 10px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+  .points-label { font-family: 'Cinzel', serif; font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); }
+  .points-val { font-family: 'Cinzel', serif; font-size: 1.1rem; font-weight: 700; }
+
+  /* Results panel */
+  .results-panel { background: var(--bg-panel); border: 1px solid var(--border); border-radius: 3px; overflow: hidden; position: relative; }
+  .results-panel::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--gold),transparent); }
+
+  .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0; }
+  .res-section { padding: 14px; border-right: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); }
+  .res-section:nth-child(even) { border-right: none; }
+  .res-section:nth-last-child(-n+2) { border-bottom: none; }
+  .res-title { font-family: 'Cinzel', serif; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+  .res-row { display: flex; justify-content: space-between; font-size: 0.86rem; padding: 3px 0; border-bottom: 1px solid var(--border-soft); color: var(--text-dim); }
+  .res-row:last-child { border-bottom: none; }
+  .res-row span { color: var(--text); font-family: 'Cinzel', serif; font-size: 0.8rem; }
+
+  /* Gear req section */
+  .gear-section { padding: 14px; border-top: 1px solid var(--border); }
+  .gear-title { font-family: 'Cinzel', serif; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); margin-bottom: 10px; }
+  .gear-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .gear-card { background: var(--bg-panel2); border: 1px solid var(--border-soft); border-radius: 3px; padding: 8px 10px; }
+  .gear-name { font-family: 'Cinzel', serif; font-size: 0.72rem; color: var(--gold-bright); margin-bottom: 4px; }
+  .gear-req { font-size: 0.8rem; color: var(--text-dim); }
+  .gear-req .met   { color: #6abf6a; }
+  .gear-req .unmet { color: #c04040; }
+
+  @media (max-width: 500px) { .results-grid { grid-template-columns: 1fr; } .res-section { border-right:none; } }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="nav-brand" href="index.html">D2R <span>Toolkit</span></a>
+  <div class="nav-links">
+    <a class="nav-link" href="xp-chart.html">XP Chart</a>
+    <a class="nav-link" href="zone-reference.html">Zone Reference</a>
+    <a class="nav-link" href="runewords.html">Runewords</a>
+    <a class="nav-link" href="cube-recipes.html">Cube Recipes</a>
+    <a class="nav-link" href="stat-planner.html">Stat Planner</a>
+  </div>
+  <div class="nav-actions">
+    <button class="theme-toggle" id="themeBtn" onclick="toggleTheme()">☀ Light Mode</button>
+  </div>
+</nav>
+
+<div class="page-wrap">
+  <div class="page-header">
+    <div class="page-title">Stat Planner</div>
+    <div class="page-subtitle">Allocate stats and check gear requirements per class</div>
+  </div>
+
+  <div class="class-grid mb-20" id="class-grid"></div>
+
+  <div class="planner-grid">
+    <!-- Left: inputs -->
+    <div>
+      <div class="points-bar">
+        <span class="points-label">Stat Points Remaining</span>
+        <span class="points-val" id="pts-remaining">—</span>
+      </div>
+
+      <div class="stat-panel">
+        <div class="stat-panel-header"><div class="stat-panel-title" id="class-title">Select a Class</div></div>
+        <div class="stat-body" id="stat-body">
+          <div style="color:var(--text-dim);font-style:italic;font-size:0.9rem;">Select a class above to begin planning.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: results -->
+    <div>
+      <div class="results-panel" id="results-panel">
+        <div class="results-grid" id="results-grid"></div>
+        <div class="gear-section" id="gear-section"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footnotes">
+    ✦ Per-level stat gains shown are base values without equipment &nbsp;·&nbsp;
+    Life and Mana shown at level 90 with allocated points &nbsp;·&nbsp;
+    Strength requirements shown for the most popular endgame items per class
+  </div>
+</div>
+
+<script src="site.js"></script>
+<script>
+// Per-class data: base stats, per-level gains, stat multipliers
+const CLASSES = {
+  Amazon: {
+    icon: '🏹', color: '#7ab85a',
+    base: { str:20, dex:25, vit:20, ene:15 },
+    perLvl: { life:3, mana:1.5, stam:1 },
+    lifePerVit: 3, manaPerEne: 1.5,
+    baseLife: 50, baseMana: 15, baseStam: 84,
+    gearReqs: [
+      {name:"Shako",str:50,dex:0},{name:"Enigma (Archon)",str:103,dex:0},
+      {name:"War Traveler",str:95,dex:75},{name:"Titan's Revenge",str:109,dex:120},
+      {name:"Chains of Honor",str:103,dex:0},{name:"Thunderstroke",str:77,dex:97},
+    ]
+  },
+  Necromancer: {
+    icon: '💀', color: '#80c080',
+    base: { str:15, dex:25, vit:15, ene:25 },
+    perLvl: { life:2, mana:2, stam:1 },
+    lifePerVit: 2, manaPerEne: 2,
+    baseLife: 45, baseMana: 40, baseStam: 79,
+    gearReqs: [
+      {name:"Shako",str:50,dex:0},{name:"Enigma (Archon)",str:103,dex:0},
+      {name:"Homunculus",str:58,dex:56},{name:"Sandstorm Trek",str:91,dex:91},
+      {name:"Harlequin Crest",str:50,dex:0},{name:"Bone (Archon)",str:103,dex:0},
+    ]
+  },
+  Barbarian: {
+    icon: '⚔️', color: '#c9a84c',
+    base: { str:30, dex:20, vit:25, ene:10 },
+    perLvl: { life:4, mana:1, stam:1 },
+    lifePerVit: 4, manaPerEne: 1,
+    baseLife: 55, baseMana: 10, baseStam: 92,
+    gearReqs: [
+      {name:"Arreat's Face",str:55,dex:0},{name:"Enigma (Archon)",str:103,dex:0},
+      {name:"Laying of Hands",str:50,dex:0},{name:"Stormlash",str:77,dex:77},
+      {name:"Death (BotD base)",str:185,dex:0},{name:"Grief (PB)",str:0,dex:136},
+    ]
+  },
+  Sorceress: {
+    icon: '🔮', color: '#5aaad0',
+    base: { str:10, dex:25, vit:10, ene:35 },
+    perLvl: { life:2, mana:2, stam:1 },
+    lifePerVit: 2, manaPerEne: 2,
+    baseLife: 40, baseMana: 55, baseStam: 74,
+    gearReqs: [
+      {name:"Shako",str:50,dex:0},{name:"Enigma (Archon)",str:103,dex:0},
+      {name:"Spirit (Monarch)",str:156,dex:0},{name:"Oculus",str:56,dex:0},
+      {name:"War Traveler",str:95,dex:75},{name:"Chains of Honor",str:103,dex:0},
+    ]
+  },
+  Paladin: {
+    icon: '🛡️', color: '#d0a040',
+    base: { str:25, dex:20, vit:25, ene:15 },
+    perLvl: { life:3, mana:1.5, stam:1 },
+    lifePerVit: 3, manaPerEne: 1.5,
+    baseLife: 55, baseMana: 20, baseStam: 89,
+    gearReqs: [
+      {name:"Shako",str:50,dex:0},{name:"Enigma (Archon)",str:103,dex:0},
+      {name:"Spirit (Monarch)",str:156,dex:0},{name:"Grief (PB)",str:0,dex:136},
+      {name:"Herald of Zakarum",str:110,dex:77},{name:"War Traveler",str:95,dex:75},
+    ]
+  },
+  Druid: {
+    icon: '🌿', color: '#6abf6a',
+    base: { str:15, dex:20, vit:25, ene:20 },
+    perLvl: { life:2, mana:2, stam:1 },
+    lifePerVit: 2, manaPerEne: 2,
+    baseLife: 55, baseMana: 30, baseStam: 84,
+    gearReqs: [
+      {name:"Shako",str:50,dex:0},{name:"Enigma (Archon)",str:103,dex:0},
+      {name:"HoZ (Spirit Ward)",str:55,dex:0},{name:"Jalal's Mane",str:55,dex:0},
+      {name:"Chains of Honor",str:103,dex:0},{name:"Heart of Oak",str:59,dex:0},
+    ]
+  },
+  Assassin: {
+    icon: '🗡️', color: '#a060d0',
+    base: { str:20, dex:20, vit:20, ene:25 },
+    perLvl: { life:3, mana:1.5, stam:1 },
+    lifePerVit: 3, manaPerEne: 1.5,
+    baseLife: 50, baseMana: 25, baseStam: 95,
+    gearReqs: [
+      {name:"Shako",str:50,dex:0},{name:"Enigma (Archon)",str:103,dex:0},
+      {name:"Chaos (Runic Talon)",str:0,dex:103},{name:"Jade Talon",str:105,dex:152},
+      {name:"Laying of Hands",str:50,dex:0},{name:"Treks",str:91,dex:91},
+    ]
+  },
+};
+
+const LEVEL = 90;
+const STAT_POINTS = (LEVEL - 1) * 5; // 5 per level, no quest bonuses for simplicity
+const CLASS_LIST = Object.keys(CLASSES);
+
+let selectedClass = null;
+let allocated = { str: 0, dex: 0, vit: 0, ene: 0 };
+
+// Build class buttons
+const classGrid = document.getElementById('class-grid');
+CLASS_LIST.forEach(cls => {
+  const btn = document.createElement('button');
+  btn.className = 'class-btn';
+  btn.innerHTML = `<span class="class-icon">${CLASSES[cls].icon}</span><span class="class-name">${cls}</span>`;
+  btn.addEventListener('click', () => selectClass(cls));
+  classGrid.appendChild(btn);
+});
+
+function selectClass(cls) {
+  selectedClass = cls;
+  allocated = { str: 0, dex: 0, vit: 0, ene: 0 };
+  document.querySelectorAll('.class-btn').forEach((b, i) => {
+    b.classList.toggle('active', CLASS_LIST[i] === cls);
+  });
+  document.getElementById('class-title').textContent = cls;
+  buildStatBody();
+  updateResults();
+}
+
+function getBase(stat) { return selectedClass ? CLASSES[selectedClass].base[stat] : 0; }
+function getTotal(stat) { return getBase(stat) + allocated[stat]; }
+function getRemaining() { return STAT_POINTS - Object.values(allocated).reduce((a,b)=>a+b,0); }
+
+function buildStatBody() {
+  const body = document.getElementById('stat-body');
+  const stats = ['str','dex','vit','ene'];
+  const labels = { str:'Strength', dex:'Dexterity', vit:'Vitality', ene:'Energy' };
+  const maxAdd = 400;
+
+  body.innerHTML = '';
+
+  // Level note
+  const note = document.createElement('div');
+  note.style.cssText = 'font-size:0.78rem;color:var(--text-dim);font-style:italic;margin-bottom:4px';
+  note.textContent = `Planning for level ${LEVEL} · ${STAT_POINTS} points available (5 per level, excludes quest bonuses)`;
+  body.appendChild(note);
+
+  const div = document.createElement('div');div.className='stat-divider';body.appendChild(div);
+
+  stats.forEach(stat => {
+    const row = document.createElement('div');row.className = 'stat-row';
+    const lbl = document.createElement('div');lbl.className = 'stat-label';
+    lbl.innerHTML = `<span>${labels[stat]}</span><span class="stat-val" id="lbl-${stat}">${getTotal(stat)}</span>`;
+    const slrow = document.createElement('div');slrow.className = 'stat-slider';
+    const slider = document.createElement('input');
+    slider.type = 'range'; slider.min = 0; slider.max = maxAdd; slider.value = allocated[stat];
+    slider.id = `sl-${stat}`;
+    const num = document.createElement('div');num.className = 'stat-num';num.id = `num-${stat}`;num.textContent = `+${allocated[stat]}`;
+    slider.addEventListener('input', function() {
+      const val = parseInt(this.value);
+      const rem = getRemaining() + allocated[stat] - val;
+      if (rem < 0) { this.value = allocated[stat] + getRemaining(); return; }
+      allocated[stat] = parseInt(this.value);
+      num.textContent = `+${allocated[stat]}`;
+      document.getElementById(`lbl-${stat}`).textContent = getTotal(stat);
+      updateResults();
+    });
+    slrow.appendChild(slider);slrow.appendChild(num);
+    row.appendChild(lbl);row.appendChild(slrow);body.appendChild(row);
+  });
+
+  const div2 = document.createElement('div');div2.className='stat-divider';body.appendChild(div2);
+
+  // Base stats reference
+  const cls = CLASSES[selectedClass];
+  const basesInfo = [
+    {label:'Life per Vitality', val: cls.lifePerVit},
+    {label:'Mana per Energy', val: cls.manaPerEne},
+    {label:'Life per Level', val: cls.perLvl.life},
+    {label:'Mana per Level', val: cls.perLvl.mana},
+  ];
+  basesInfo.forEach(b => {
+    const d = document.createElement('div');d.className='stat-fixed';
+    d.innerHTML = `<span>${b.label}</span><span>${b.val}</span>`;body.appendChild(d);
+  });
+}
+
+function updateResults() {
+  if (!selectedClass) return;
+  const cls = CLASSES[selectedClass];
+  const rem = getRemaining();
+  const ptsEl = document.getElementById('pts-remaining');
+  ptsEl.textContent = rem;
+  ptsEl.style.color = rem < 0 ? '#c04040' : rem === 0 ? '#6abf6a' : 'var(--gold-bright)';
+
+  const life = Math.floor(cls.baseLife + LEVEL * cls.perLvl.life + getTotal('vit') * cls.lifePerVit);
+  const mana = Math.floor(cls.baseMana + LEVEL * cls.perLvl.mana + getTotal('ene') * cls.manaPerEne);
+  const stam = Math.floor(cls.baseStam + LEVEL * cls.perLvl.stam + getTotal('vit') * 1);
+
+  const results = document.getElementById('results-grid');
+  results.innerHTML = `
+    <div class="res-section">
+      <div class="res-title">Final Stats (Lv ${LEVEL})</div>
+      <div class="res-row">Strength <span>${getTotal('str')}</span></div>
+      <div class="res-row">Dexterity <span>${getTotal('dex')}</span></div>
+      <div class="res-row">Vitality <span>${getTotal('vit')}</span></div>
+      <div class="res-row">Energy <span>${getTotal('ene')}</span></div>
+    </div>
+    <div class="res-section">
+      <div class="res-title">Derived Stats</div>
+      <div class="res-row">Life <span>${life}</span></div>
+      <div class="res-row">Mana <span>${mana}</span></div>
+      <div class="res-row">Stamina <span>${stam}</span></div>
+      <div class="res-row">Max Block (Pal) <span>${Math.min(75, Math.floor(getTotal('dex') * 0.5))}%</span></div>
+    </div>
+    <div class="res-section">
+      <div class="res-title">Points Used</div>
+      <div class="res-row">Into Strength <span>${allocated.str}</span></div>
+      <div class="res-row">Into Dexterity <span>${allocated.dex}</span></div>
+      <div class="res-row">Into Vitality <span>${allocated.vit}</span></div>
+      <div class="res-row">Into Energy <span>${allocated.ene}</span></div>
+    </div>
+    <div class="res-section">
+      <div class="res-title">Points Budget</div>
+      <div class="res-row">Total available <span>${STAT_POINTS}</span></div>
+      <div class="res-row">Total spent <span>${STAT_POINTS - rem}</span></div>
+      <div class="res-row">Remaining <span style="color:${rem===0?'#6abf6a':rem<0?'#c04040':'var(--gold-bright)'}">${rem}</span></div>
+      <div class="res-row">Base Str <span>${cls.base.str}</span></div>
+    </div>
+  `;
+
+  // Gear requirements
+  const gearSec = document.getElementById('gear-section');
+  gearSec.innerHTML = `
+    <div class="gear-title">Popular Gear — Strength / Dexterity Requirements</div>
+    <div class="gear-grid">
+      ${cls.gearReqs.map(g => {
+        const strMet = getTotal('str') >= g.str;
+        const dexMet = getTotal('dex') >= g.dex || g.dex === 0;
+        return `
+          <div class="gear-card">
+            <div class="gear-name">${g.name}</div>
+            <div class="gear-req">
+              ${g.str > 0 ? `Str: <span class="${strMet?'met':'unmet'}">${getTotal('str')} / ${g.str} ${strMet?'✓':'✗'}</span>` : ''}
+              ${g.dex > 0 ? `${g.str>0?' · ':''}Dex: <span class="${dexMet?'met':'unmet'}">${getTotal('dex')} / ${g.dex} ${dexMet?'✓':'✗'}</span>` : ''}
+              ${g.str===0&&g.dex===0?'<span class="met">No Str/Dex req</span>':''}
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
