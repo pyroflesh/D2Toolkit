@@ -10,77 +10,82 @@
     display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 20px;
   }
 
-  .recipe-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-    gap: 14px;
-  }
-
-  .recipe-card {
+  /* ── Table ── */
+  .recipe-table-wrap {
     background: var(--bg-panel); border: 1px solid var(--border);
     border-radius: 3px; overflow: hidden;
-    box-shadow: 2px 2px 8px var(--shadow);
-    transition: background 0.3s, border-color 0.2s;
+    box-shadow: 2px 2px 12px var(--shadow); position: relative;
   }
-  .recipe-card:hover { border-color: var(--gold-dim); }
-
-  .recipe-head {
-    padding: 8px 12px;
-    background: var(--bg-panel2);
-    border-bottom: 1px solid var(--border-soft);
-    display: flex; align-items: center; gap: 8px;
+  .recipe-table-wrap::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    background:linear-gradient(90deg,transparent,var(--gold),transparent);
   }
 
-  .recipe-result {
-    font-family: 'Cinzel', serif; font-size: 0.78rem; font-weight: 700;
-    color: var(--gold-bright); flex: 1;
+  .recipe-table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+
+  .recipe-table th {
+    font-family:'Cinzel',serif; font-size:0.63rem; font-weight:600;
+    letter-spacing:0.08em; text-transform:uppercase; color:var(--text-dim);
+    padding:9px 14px; text-align:left; border-bottom:1px solid var(--border);
+    background:var(--bg-panel2); white-space:nowrap; user-select:none;
   }
 
-  .recipe-body { padding: 10px 12px; }
+  /* Category header rows */
+  .recipe-table tr.cat-header td {
+    font-family:'Cinzel',serif; font-size:0.68rem; font-weight:700;
+    letter-spacing:0.12em; text-transform:uppercase;
+    color:var(--gold); background:var(--bg-panel2);
+    padding:10px 14px 8px; border-top:2px solid var(--border);
+    border-bottom:1px solid var(--border-soft);
+  }
+  .recipe-table tr.cat-header:first-of-type td { border-top:none; }
 
-  .ingredient-list {
-    display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px;
+  .recipe-table td {
+    padding:8px 14px; border-bottom:1px solid var(--border-soft);
+    vertical-align:middle; color:var(--text); line-height:1.4;
+  }
+  .recipe-table tr:last-child td { border-bottom:none; }
+  .recipe-table tr.recipe-row:hover td { background:var(--bg-row-hover); }
+
+  /* Result cell */
+  .result-name {
+    font-family:'Cinzel',serif; font-size:0.8rem; font-weight:700;
+    color:var(--gold-bright); white-space:nowrap;
   }
 
-  .ingredient {
-    display: flex; align-items: center; gap: 7px;
-    font-size: 0.85rem; color: var(--text);
+  /* Ingredients cell */
+  .ing-list { display:flex; flex-wrap:wrap; align-items:center; gap:4px; }
+  .ing-sep {
+    font-family:'Cinzel',serif; font-size:0.65rem;
+    color:var(--gold-dim); padding:0 1px;
   }
 
-  .ing-plus {
-    font-family: 'Cinzel', serif; font-size: 0.7rem;
-    color: var(--gold-dim); min-width: 12px; text-align: center;
-  }
+  /* Note cell */
+  .note-cell { font-size:0.8rem; color:var(--text-dim); font-style:italic; max-width:280px; }
 
-  .ing-name { flex: 1; }
-
-  .recipe-note {
-    font-size: 0.78rem; color: var(--text-dim);
-    font-style: italic; margin-top: 6px;
-    padding-top: 6px; border-top: 1px solid var(--border-soft);
-    line-height: 1.5;
-  }
-
-  .search-bar { margin-bottom: 16px; }
-  .search-bar input { width: 100%; max-width: 440px; }
-
-  .rune-seq { display: flex; flex-wrap: wrap; gap: 3px; }
+  /* Chips */
   .gem-chip {
-    font-family: 'Cinzel', serif; font-size: 0.62rem; padding: 1px 6px;
-    border-radius: 2px; border: 1px solid; line-height: 1.5; white-space: nowrap;
+    font-family:'Cinzel',serif; font-size:0.62rem; padding:1px 6px;
+    border-radius:2px; border:1px solid; line-height:1.5; white-space:nowrap;
+    display:inline-block;
   }
-  .gem-chip.flawed   { background: rgba(120,80,160,0.1); border-color: rgba(120,80,160,0.35); color: #b090e0; }
-  .gem-chip.normal   { background: rgba(80,120,80,0.1);  border-color: rgba(80,120,80,0.35);  color: #80c080; }
-  .gem-chip.flawless { background: rgba(80,120,180,0.1); border-color: rgba(80,120,180,0.35); color: #80a8e0; }
-  .gem-chip.perfect  { background: rgba(220,180,40,0.12);border-color: rgba(220,180,40,0.4);  color: #e8c848; }
-  .gem-chip.rune     { background: rgba(201,168,76,0.1); border-color: rgba(201,168,76,0.4);  color: var(--gold-bright); }
-  .gem-chip.item     { background: rgba(180,60,40,0.1);  border-color: rgba(180,60,40,0.35);  color: #d07060; }
-  .gem-chip.misc     { background: rgba(60,140,140,0.1); border-color: rgba(60,140,140,0.35); color: #60c0c0; }
+  .gem-chip.flawed   { background:rgba(120,80,160,0.1);  border-color:rgba(120,80,160,0.35); color:#b090e0; }
+  .gem-chip.normal   { background:rgba(80,120,80,0.1);   border-color:rgba(80,120,80,0.35);  color:#80c080; }
+  .gem-chip.flawless { background:rgba(80,120,180,0.1);  border-color:rgba(80,120,180,0.35); color:#80a8e0; }
+  .gem-chip.perfect  { background:rgba(220,180,40,0.12); border-color:rgba(220,180,40,0.4);  color:#e8c848; }
+  .gem-chip.rune     { background:rgba(201,168,76,0.1);  border-color:rgba(201,168,76,0.4);  color:var(--gold-bright); }
+  .gem-chip.item     { background:rgba(180,60,40,0.1);   border-color:rgba(180,60,40,0.35);  color:#d07060; }
+  .gem-chip.misc     { background:rgba(60,140,140,0.1);  border-color:rgba(60,140,140,0.35); color:#60c0c0; }
 
-  .count-note {
-    font-family: 'Cinzel', serif; font-size: 0.68rem; letter-spacing: 0.06em;
-    color: var(--text-dim); margin-bottom: 14px;
+  .count-bar {
+    font-family:'Cinzel',serif; font-size:0.68rem; letter-spacing:0.06em;
+    color:var(--text-dim); padding:8px 14px;
+    border-top:1px solid var(--border-soft); background:var(--bg-panel2);
+    text-align:right;
   }
+
+  .search-bar { margin-bottom:16px; }
+  .search-bar input { width:100%; max-width:440px; }
 </style>
 </head>
 <body>
@@ -102,7 +107,7 @@
 <div class="page-wrap">
   <div class="page-header">
     <div class="page-title">Horadric Cube Recipes</div>
-    <div class="page-subtitle">Transmutation recipes organised by category</div>
+    <div class="page-subtitle">Transmutation recipes organised by category · Patch 3.0</div>
   </div>
 
   <div class="search-bar mb-16">
@@ -119,13 +124,25 @@
     <button class="btn" data-cat="Misc">Miscellaneous</button>
   </div>
 
-  <div class="count-note" id="count-note"></div>
-  <div class="recipe-grid" id="recipe-grid"></div>
+  <div class="recipe-table-wrap">
+    <table class="recipe-table" id="recipe-table">
+      <thead>
+        <tr>
+          <th style="width:22%">Result</th>
+          <th style="width:44%">Ingredients</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+      <tbody id="recipe-body"></tbody>
+    </table>
+    <div class="count-bar" id="count-bar"></div>
+  </div>
 
   <div class="footnotes">
     ✦ Normal difficulty only restriction: some recipes only work in Normal &nbsp;·&nbsp;
     Ladder-only recipes require ladder characters &nbsp;·&nbsp;
-    Crafted items always have 4 sockets and 4 set affixes plus random magic mods
+    Crafted items always have 4 sockets and 4 set affixes plus random magic mods &nbsp;·&nbsp;
+    Data current as of Patch 3.0 (Reign of the Warlock)
   </div>
 </div>
 
@@ -209,18 +226,30 @@ const RECIPES = [
   {result:"Horadric Staff",         cat:"Misc", ingredients:[{name:"Horadric Cube",type:"item"},{name:"Shaft of the Horadric Staff",type:"item"},{name:"Horadric Scroll",type:"item"}], note:"Required for Act 2 Q5. Combine then use in Tal Rasha's tomb"},
   {result:"Staff of Kings + Amulet of the Viper → Horadric Staff", cat:"Misc", ingredients:[{name:"Staff of Kings",type:"item"},{name:"Amulet of the Viper",type:"item"}]},
   {result:"Scroll of Inifuss → Malah's Potion (cube while talking to NPC)", cat:"Misc", ingredients:[{name:"Deciphered Scroll of Inifuss",type:"misc"}], note:"Open scroll in cube after Deckard Cain deciphers it"},
+
+  // ─── Patch 3.0 — Reign of the Warlock ────────────────────────────────────
+  {result:"Red Portal — Colossal Ancients (Uber)",cat:"Misc", ingredients:[{name:"Talish's Anguish",type:"item"},{name:"Korlic's Pain",type:"item"},{name:"Madawc's Ire",type:"item"},{name:"Bul-Kathos' Nightmare",type:"item"},{name:"Worusk's End",type:"item"}], note:"All 5 Colossal Ancient Statues in the cube, anywhere in Act 5 Harrogath on Hell difficulty. Statues drop from Terrorized Act bosses. Rewards a Unique Jewel based on which Ancient is killed last"},
+  {result:"Sunder Charm (Crafted)",cat:"Crafting", ingredients:[{name:"Sunder Charm",type:"item"},{name:"Perfect Gem (matching element)",type:"perfect"},{name:"Rune (varies by element)",type:"rune"}], note:"Adds random affixes to a Sunder Charm. The gem and rune used match the charm's element (e.g. Perfect Ruby + Ral for Fire). Each craft adds stats from a large pool. Can be repeated"},
 ];
 
 let currentCat = 'all';
 let searchTerm  = '';
 
+const CAT_ORDER = ['Rune Upgrade','Gem Upgrade','Token','Socket','Crafting','Misc'];
+
 function chipType(type) {
-  const map = {rune:'rune', item:'item', misc:'misc', flawed:'flawed', normal:'normal', flawless:'flawless', perfect:'perfect'};
-  return map[type] || 'misc';
+  return ['rune','item','misc','flawed','normal','flawless','perfect'].includes(type) ? type : 'misc';
 }
 
-function renderGrid() {
-  let items = RECIPES.filter(r => {
+function renderIngredients(ings) {
+  return `<div class="ing-list">${ings.map((ing, i) =>
+    `${i > 0 ? '<span class="ing-sep">+</span>' : ''}
+     <span class="gem-chip ${chipType(ing.type)}">${ing.name}</span>`
+  ).join('')}</div>`;
+}
+
+function renderTable() {
+  const filtered = RECIPES.filter(r => {
     const catOk = currentCat === 'all' || r.cat === currentCat;
     const q = searchTerm.toLowerCase();
     const searchOk = !q ||
@@ -231,32 +260,43 @@ function renderGrid() {
     return catOk && searchOk;
   });
 
-  document.getElementById('count-note').textContent = `${items.length} recipe${items.length!==1?'s':''} shown`;
-
-  const grid = document.getElementById('recipe-grid');
-  grid.innerHTML = '';
-  items.forEach(r => {
-    const card = document.createElement('div');
-    card.className = 'recipe-card';
-    card.innerHTML = `
-      <div class="recipe-head">
-        <div class="recipe-result">${r.result}</div>
-        <span class="tag tag-note">${r.cat}</span>
-      </div>
-      <div class="recipe-body">
-        <div class="ingredient-list">
-          ${r.ingredients.map((ing, i) => `
-            <div class="ingredient">
-              <span class="ing-plus">${i > 0 ? '+' : ' '}</span>
-              <span class="gem-chip ${chipType(ing.type)}">${ing.name}</span>
-            </div>
-          `).join('')}
-        </div>
-        ${r.note ? `<div class="recipe-note">${r.note}</div>` : ''}
-      </div>
-    `;
-    grid.appendChild(card);
+  // Group by category, preserving CAT_ORDER
+  const groups = {};
+  CAT_ORDER.forEach(c => { groups[c] = []; });
+  filtered.forEach(r => {
+    if (!groups[r.cat]) groups[r.cat] = [];
+    groups[r.cat].push(r);
   });
+
+  const tbody = document.getElementById('recipe-body');
+  tbody.innerHTML = '';
+  let total = 0;
+
+  CAT_ORDER.forEach(cat => {
+    const rows = groups[cat];
+    if (!rows || rows.length === 0) return;
+    total += rows.length;
+
+    // Category header row
+    const hdr = document.createElement('tr');
+    hdr.className = 'cat-header';
+    hdr.innerHTML = `<td colspan="3">✦ &nbsp;${cat}s</td>`;
+    tbody.appendChild(hdr);
+
+    rows.forEach(r => {
+      const tr = document.createElement('tr');
+      tr.className = 'recipe-row';
+      tr.innerHTML = `
+        <td><div class="result-name">${r.result}</div></td>
+        <td>${renderIngredients(r.ingredients)}</td>
+        <td><div class="note-cell">${r.note || '—'}</div></td>
+      `;
+      tbody.appendChild(tr);
+    });
+  });
+
+  document.getElementById('count-bar').textContent =
+    `${total} recipe${total !== 1 ? 's' : ''} shown`;
 }
 
 document.querySelectorAll('#cat-tabs .btn').forEach(btn => {
@@ -264,16 +304,16 @@ document.querySelectorAll('#cat-tabs .btn').forEach(btn => {
     document.querySelectorAll('#cat-tabs .btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     currentCat = btn.dataset.cat;
-    renderGrid();
+    renderTable();
   });
 });
 
 document.getElementById('recipe-search').addEventListener('input', function() {
   searchTerm = this.value.trim();
-  renderGrid();
+  renderTable();
 });
 
-renderGrid();
+renderTable();
 </script>
 </body>
 </html>

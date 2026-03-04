@@ -83,7 +83,7 @@
 <div class="page-wrap">
   <div class="page-header">
     <div class="page-title">Runeword Reference</div>
-    <div class="page-subtitle">All runewords · searchable and filterable by type</div>
+    <div class="page-subtitle">All runewords · searchable and filterable by type · Patch 3.0</div>
   </div>
 
   <div class="filters mb-16">
@@ -116,7 +116,8 @@
   <div class="footnotes">
     ✦ Bases must be non-magical (grey / white) with the exact number of sockets shown &nbsp;·&nbsp;
     Runes must be inserted in the exact order listed &nbsp;·&nbsp;
-    Ladder-only runewords require a ladder or online character
+    Ladder-only runewords require a ladder or online character &nbsp;·&nbsp;
+    Data current as of Patch 3.0 (Reign of the Warlock)
   </div>
 </div>
 
@@ -202,6 +203,15 @@ const RUNEWORDS = [
   ["Wind",           "Sur El".split(" "),         ["Melee"],61,false,["10% Chance to Cast Tornado","20% IAS","40% FHR","Resist All +15","Blind Attacker"],["Weapon"]],
   ["Wrath",          "Pul Lum Ber Mal".split(" "),["Bow","Crossbow"],63,true,["30% Chance to Cast Decrepify","5% Chance to Cast Life Tap","Indestructible","Ignore Target Defense","Level 10–15 Fanaticism"],["Weapon"]],
   ["Zephyr",         "Ort Eth".split(" "),        ["Bow","Crossbow"],21,false,["33% Piercing Attack","+33% Enhanced Damage","-25% Target Defense","+66 Attack Rating","7% Chance to Cast Twister"],["Weapon"]],
+
+  // ── Patch 3.0 — Reign of the Warlock ──────────────────────────────────────
+  ["Authority",      "Hel Shael Ral".split(" "),  ["Armor"],29,false,["+2 Warlock Skills","5% Chance to Cast Miasma Chain On Striking","2% Chance to Cast Pyrotic Ward When Struck","+20% FHR","+40–60% Enhanced Defense","Fire Resist +15%","-15% Requirements"],["Armor"],true],
+  ["Mania",          "Shael Ko Nef".split(" "),   ["Weapon"],39,true, ["+40% IAS","+65% Enhanced Damage","+20% Bonus to Attack Rating","+150% Damage vs Undead","+10 Dexterity","Prevent Monster Heal"],["Weapon"],true],
+  ["Hysteria",       "Shael Ko Nef".split(" "),   ["Armor"],39,true, ["+40% IAS","+65% Faster Run/Walk","+50% Slower Stamina Drain","+10 Dexterity","+6 to Evade","Cold Resist +30%"],["Armor"],true],
+  ["Coven",          "Ist Ral Io".split(" "),      ["Helm"],51,false, ["+1 All Skills","+20% FCR","5% Chance to Cast Sigil: Lethargy When Struck","+30–50% Enhanced Defense","+10 Vitality","Fire Resist +30%","+1–5 Life After Each Kill","40% Better Chance of Getting Magic Items"],["Helm"],true],
+  ["Vigilance",      "Dol Gul".split(" "),         ["Shield","Helm"],53,false,["+75–100% Enhanced Defense","+20–40 Life","+20–40 Mana","All Resistances +25–35%","+5% Max Poison Resist","+10% FRW","+30% FBR","Replenish Life +7","5% Chance to Cast Ring of Fire When Struck"],["Shield","Helm"],true],
+  ["Ritual",         "Amn Shael Ohm".split(" "),  ["Dagger"],57,false,["13% Chance to Cast Sigil: Death When Struck","+40% IAS","+264% Enhanced Damage","20% Bonus to Attack Rating","+3158 Damage to Demons","7% Life Stolen Per Hit","Slain Monsters Rest in Peace","+4 Life After Each Kill"],["Weapon"],true],
+  ["Void",           "Thul Zod Ist".split(" "),   ["Dagger"],69,false,["Indestructible","+2 All Skills","+40% FCR","Adds 3–14 Cold Damage","+10–15% Magic Skill Damage","+1–3 to Abyss","+8–12 All Attributes","30% Better Chance of Getting Magic Items","Level 4 Decrepify (35 Charges)"],["Weapon"],true],
 ];
 
 let currentType='all', currentSort='rlvl', sortAsc=false;

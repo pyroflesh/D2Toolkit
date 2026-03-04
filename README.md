@@ -37,10 +37,10 @@ README.md
 
 ## Data Sources
 
-- Area levels verified against Fextralife D2R wiki (Patch 2.6)
-- Runeword data from Blizzard official Patch 2.4+ patch notes and community verification
+- Area levels verified against Fextralife D2R wiki (Patch 2.6 — unchanged in 3.0)
+- Runeword data from d2r.runewords.org game data and Blizzard forum game file extraction (Patch 3.0)
 - MonLvl.txt XP curve from community game file extraction
-- All data reflects **Patch 2.6**
+- All data reflects **Patch 3.0 (Reign of the Warlock)**
 
 ## Notes
 

@@ -105,7 +105,7 @@
 <div class="page-wrap">
   <div class="page-header">
     <div class="page-title">Stat Planner</div>
-    <div class="page-subtitle">Allocate stats and check gear requirements per class</div>
+    <div class="page-subtitle">Allocate stats and check gear requirements per class · Patch 3.0</div>
   </div>
 
   <div class="class-grid mb-20" id="class-grid"></div>
@@ -138,7 +138,8 @@
   <div class="footnotes">
     ✦ Per-level stat gains shown are base values without equipment &nbsp;·&nbsp;
     Life and Mana shown at level 90 with allocated points &nbsp;·&nbsp;
-    Strength requirements shown for the most popular endgame items per class
+    Strength requirements shown for the most popular endgame items per class &nbsp;·&nbsp;
+    Warlock added in Patch 3.0 (Reign of the Warlock)
   </div>
 </div>
 
@@ -228,6 +229,18 @@ const CLASSES = {
       {name:"Shako",str:50,dex:0},{name:"Enigma (Archon)",str:103,dex:0},
       {name:"Chaos (Runic Talon)",str:0,dex:103},{name:"Jade Talon",str:105,dex:152},
       {name:"Laying of Hands",str:50,dex:0},{name:"Treks",str:91,dex:91},
+    ]
+  },
+  Warlock: {
+    icon: '📖', color: '#c090f0',
+    base: { str:15, dex:20, vit:25, ene:20 },
+    perLvl: { life:2, mana:1.5, stam:1 },
+    lifePerVit: 3, manaPerEne: 2,
+    baseLife: 45, baseMana: 30, baseStam: 86,
+    gearReqs: [
+      {name:"Shako",str:50,dex:0},{name:"Enigma (Archon)",str:103,dex:0},
+      {name:"Void (Mithril Point)",str:55,dex:82},{name:"Hellwarden's Will",str:55,dex:0},
+      {name:"Vigilance (Monarch)",str:156,dex:0},{name:"Coven (Bone Visage)",str:106,dex:0},
     ]
   },
 };
